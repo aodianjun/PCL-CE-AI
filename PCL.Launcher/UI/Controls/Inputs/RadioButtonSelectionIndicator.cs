@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.VisualTree;
 
 namespace PCL.UI.Controls;
 
@@ -22,6 +22,7 @@ internal sealed class RadioButtonSelectionIndicator
         _indicator = indicator;
         _coordinateHost = coordinateHost;
         _indicator.RenderTransform = _transform;
+        _indicator.VerticalAlignment = VerticalAlignment.Top;
         _indicator.IsVisible = false;
         _buttons.Loaded += (_, _) => Update();
         _buttons.LayoutUpdated += (_, _) => Update();
@@ -51,14 +52,33 @@ internal sealed class RadioButtonSelectionIndicator
         _indicator.Width = bounds.Width;
         _indicator.IsVisible = true;
 
-        AnimationService.CancelAnimationByName(_animationKey);
-        var delta = bounds.X - _transform.X;
-        if (animate && Math.Abs(delta) >= 0.1d)
+        SlideTo(_indicator, _transform, bounds, _animationKey, animate);
+    }
+
+    internal static void SlideTo(
+        Visual indicator,
+        TranslateTransform transform,
+        Rect targetBounds,
+        string animationKey,
+        bool animate,
+        int time = 240)
+    {
+        AnimationService.CancelAnimationByName(animationKey);
+        var deltaX = targetBounds.X - transform.X;
+        var deltaY = targetBounds.Y - transform.Y;
+        if (animate && (Math.Abs(deltaX) >= 0.1d || Math.Abs(deltaY) >= 0.1d))
             AnimationService.Run(
-                new TranslateXAnimation(_indicator, delta, 240, ease: new FluentEaseOut(EasePower.Weak)),
-                _animationKey);
+                new List<IAnimation>
+                {
+                    new TranslateXAnimation(indicator, deltaX, time, ease: new FluentEaseOut(EasePower.Weak)),
+                    new TranslateYAnimation(indicator, deltaY, time, ease: new FluentEaseOut(EasePower.Weak))
+                },
+                animationKey);
         else
-            _transform.X = bounds.X;
+        {
+            transform.X = targetBounds.X;
+            transform.Y = targetBounds.Y;
+        }
     }
 
     private void Reset()
