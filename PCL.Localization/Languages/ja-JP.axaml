@@ -154,4 +154,12 @@
     <sys:String x:Key="Setup.Ai.AllowedDirectories.Hint">Separate multiple paths with ;</sys:String>
     <sys:String x:Key="Setup.Ai.AddFolder">Add</sys:String>
     <sys:String x:Key="Launch.Ai.Attachment.PastedImage">Pasted image</sys:String>
+    <sys:String x:Key="Setup.GameManage.Accessibility.AutoChineseGameLanguage">ゲームの言語を常に中国語に設定する</sys:String>
+    <sys:String x:Key="Launch.Account.Microsoft.LoginFailed.WithDetail">Microsoft サインインの検証に失敗しました。
+
+元のエラー：
+{0}</sys:String>
+    <sys:String x:Key="Setup.Launch.Options.MsAuth.AuthorizationCode">認可コードフロー</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration">動画背景にハードウェアデコードを使用する</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration.ToolTip">CPU 使用率を抑えるため FFmpeg のハードウェアデコードを優先し、利用できない場合はソフトウェアに戻します。</sys:String>
 </ResourceDictionary>

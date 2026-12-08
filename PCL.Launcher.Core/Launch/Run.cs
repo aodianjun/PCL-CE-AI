@@ -35,8 +35,9 @@ public static partial class GameLaunch
         var setupFileAddress = Path.Combine(
             InstanceList.McMcInstanceSelected!.PathIndie,
             "options.txt");
-        if (Config.Tool.AutoChangeLanguage)
-            setupFileAddress = _UpdateMinecraftLanguageOptions(setupFileAddress);
+        var forceChinese = Config.Tool.AutoChineseGameLanguage;
+        if (forceChinese || Config.Tool.AutoChangeLanguage)
+            setupFileAddress = _UpdateMinecraftLanguageOptions(setupFileAddress, forceChinese);
         _ApplyGameWindowMode(setupFileAddress);
     }
 
@@ -160,13 +161,15 @@ public static partial class GameLaunch
         return (JsonObject)LauncherCommon.GetJson(replaceJsonString);
     }
 
-    private static string _UpdateMinecraftLanguageOptions(string setupFileAddress)
+    private static string _UpdateMinecraftLanguageOptions(
+        string setupFileAddress,
+        bool forceChinese)
     {
         setupFileAddress = _ResolveOptionsFile(setupFileAddress);
 
         try
         {
-            _ApplyLanguageSettings(setupFileAddress);
+            _ApplyLanguageSettings(setupFileAddress, forceChinese);
         }
         catch (Exception ex)
         {
@@ -198,7 +201,7 @@ public static partial class GameLaunch
         return yosbrFileAddress;
     }
 
-    private static void _ApplyLanguageSettings(string setupFileAddress)
+    private static void _ApplyLanguageSettings(string setupFileAddress, bool forceChinese)
     {
         // 1.1 ~ 5 ：zh_CN 时正常，zh_cn 时崩溃（最后两位字母必须大写，否则将会 NPE 崩溃）
         // 1.11 ~ 12：zh_cn 时正常，zh_CN 时虽然显示了中文但语言设置会错误地显示选择英文
@@ -213,7 +216,8 @@ public static partial class GameLaunch
         var requiredLang = _ResolveMinecraftLanguage(
             currentLang,
             shouldUseDefault,
-            InstanceList.McMcInstanceSelected.releaseTime);
+            InstanceList.McMcInstanceSelected.releaseTime,
+            forceChinese);
 
         if (currentLang == requiredLang)
         {
@@ -255,7 +259,8 @@ public static partial class GameLaunch
     private static string _ResolveMinecraftLanguage(
         string? currentLanguage,
         bool shouldUseLauncherLanguage,
-        DateTime? mcReleaseTime)
+        DateTime? mcReleaseTime,
+        bool forceChinese)
     {
         if (_IsMinecraftVersionUnder1Dot1(mcReleaseTime))
             return "none";
@@ -267,9 +272,11 @@ public static partial class GameLaunch
             return "en_US";
 
         var useLegacyRegionCase = _ShouldUseLegacyMinecraftLanguageCode(mcReleaseTime);
-        var languageCode = shouldUseLauncherLanguage
-            ? LocalizationService.CurrentLanguage.Code
-            : currentLanguage;
+        var languageCode = forceChinese
+            ? "zh_CN"
+            : shouldUseLauncherLanguage
+                ? LocalizationService.CurrentLanguage.Code
+                : currentLanguage;
         return _NormalizeMinecraftLanguageCode(languageCode, useLegacyRegionCase);
     }
 

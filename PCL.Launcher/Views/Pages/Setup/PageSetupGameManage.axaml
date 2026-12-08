@@ -226,7 +226,7 @@
                        Title="{loc:Loc Setup.GameManage.Accessibility.Title}">
                 <Grid Margin="25,40,25,17"
                       ColumnDefinitions="Auto,160,Auto"
-                      RowDefinitions="22,8,22,8,22,8">
+                      RowDefinitions="22,8,22,8,22,8,22">
                     <TextBlock Grid.Row="0"
                                VerticalAlignment="Center"
                                Margin="0,0,25,0"
@@ -252,6 +252,13 @@
                                    Grid.Column="1"
                                    Grid.ColumnSpan="2"
                                    Text="{loc:Loc Setup.GameManage.Accessibility.AutoLauncherLanguage}" />
+
+                    <ui:MyCheckBox x:Name="CheckAutoChineseLanguage"
+                                   Grid.Row="6"
+                                   Grid.Column="0"
+                                   Grid.ColumnSpan="3"
+                                   Height="22"
+                                   Text="{loc:Loc Setup.GameManage.Accessibility.AutoChineseGameLanguage}" />
 
                     <ui:MyCheckBox x:Name="CheckDownloadClipboard"
                                    Grid.Row="4"

@@ -554,4 +554,12 @@ La mise à jour va télécharger le paquet, remplacer ce lanceur et redémarrer 
     <sys:String x:Key="Setup.Ai.AllowedDirectories.Hint">Separate multiple paths with ;</sys:String>
     <sys:String x:Key="Setup.Ai.AddFolder">Add</sys:String>
     <sys:String x:Key="Launch.Ai.Attachment.PastedImage">Pasted image</sys:String>
+    <sys:String x:Key="Setup.GameManage.Accessibility.AutoChineseGameLanguage">Toujours définir la langue du jeu sur le chinois</sys:String>
+    <sys:String x:Key="Launch.Account.Microsoft.LoginFailed.WithDetail">La vérification de la connexion Microsoft a échoué.
+
+Erreur d'origine :
+{0}</sys:String>
+    <sys:String x:Key="Setup.Launch.Options.MsAuth.AuthorizationCode">Flux de code d'autorisation</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration">Décodage matériel pour les arrière-plans vidéo</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration.ToolTip">Privilégier le décodage matériel FFmpeg pour réduire l'usage CPU ; revenir au logiciel si indisponible.</sys:String>
 </ResourceDictionary>

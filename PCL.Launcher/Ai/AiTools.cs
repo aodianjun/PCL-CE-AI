@@ -569,18 +569,17 @@ public static class AiTools
     private static IEnumerable<McInstance> EnumerateInstances()
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var group in InstanceList.mcInstanceList.Values)
-        foreach (var instance in group)
+        foreach (var instance in InstanceList.Instances)
             if (!string.IsNullOrWhiteSpace(instance.Name) && seen.Add(instance.Name))
                 yield return instance;
 
         // 启动页有时会直接从配置里恢复选中实例，此时实例列表加载器并未运行，
-        // mcInstanceList 会是空的；这里补上当前实例并扫描 versions 目录兜底。
+        // Instances 会是空的；这里补上当前实例并扫描 versions 目录兜底。
         var selected = InstanceList.McMcInstanceSelected;
         if (selected is not null && seen.Add(selected.Name))
             yield return selected;
 
-        if (InstanceList.mcInstanceList.Count > 0)
+        if (InstanceList.Instances.Count > 0)
             yield break;
 
         var versionsFolder = Path.Combine(ResolveMinecraftFolder(), "versions");
@@ -648,7 +647,7 @@ public static class AiTools
             return "当前没有登录账号。请先在“账号”里登录（点击启动页底部的“账号”按钮），再让我启动游戏。";
         if (File.Exists(instance.PathInstance + ".pclignore"))
             return "这个版本正在安装中，暂时不能启动。";
-        if (GameWatcher.hasRunningMinecraft)
+        if (GameLaunch.mcLaunchWatcher is { HasExited: false })
             return "Minecraft 已经在运行了，不需要重复启动。";
 
         await Dispatcher.UIThread.InvokeAsync(() => GameLaunch.McLaunchStart());
@@ -658,9 +657,10 @@ public static class AiTools
         var seconds = Math.Clamp(timeoutSeconds, 30, 1800);
         var loader = GameLaunch.mcLaunchLoader;
         var result = await WaitForLoaderAsync(loader, seconds, ct, "启动");
-        var process = GameLaunch.mcLaunchProcess ?? GameLaunch.mcLaunchWatcher?.gameProcess;
+        var process = GameLaunch.mcLaunchProcess;
         result["instance_name"] = instance.Name;
-        result["game_started"] = GameWatcher.hasRunningMinecraft || process is { HasExited: false };
+        result["game_started"] = GameLaunch.mcLaunchWatcher is { HasExited: false }
+                                 || process is { HasExited: false };
         result["message"] = result["state"]?.ToString() == nameof(LoadState.Finished)
             ? $"Minecraft {instance.Name} 启动流程已完成。"
             : "启动未完成，请检查错误信息。";
@@ -1962,7 +1962,7 @@ public static class AiTools
             var combo = McInstallFlow.TryStart(
                 request,
                 overwrite,
-                $"{name} 下载",
+                () => $"{name} 下载",
                 instanceFolder,
                 "AI 下载安装失败",
                 (task, state) =>

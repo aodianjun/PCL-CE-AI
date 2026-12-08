@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using PCL.Core.App.Localization;
+using PCL.Core.Utils.Caching;
 using PCL.Navigation;
 using PCL.UI.Controls;
 

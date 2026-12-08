@@ -2675,6 +2675,7 @@
     <!-- Setup.GameManage.Accessibility -->
 
     <sys:String x:Key="Setup.GameManage.Accessibility.AutoLauncherLanguage">Automatically set to launcher language</sys:String>
+    <sys:String x:Key="Setup.GameManage.Accessibility.AutoChineseGameLanguage">Always set the game language to Chinese</sys:String>
     <sys:String x:Key="Setup.GameManage.Accessibility.GameLanguage">Game language</sys:String>
     <sys:String x:Key="Setup.GameManage.Accessibility.GameUpdateNotice">Game update notification</sys:String>
     <sys:String x:Key="Setup.GameManage.Accessibility.ReadClipboard">Recognise community resource links in clipboard</sys:String>
@@ -3964,4 +3965,11 @@ The updater will download the package, replace this launcher, and restart automa
     <sys:String x:Key="Setup.Ai.AllowedDirectories.Hint">Separate multiple paths with ;</sys:String>
     <sys:String x:Key="Setup.Ai.AddFolder">Add</sys:String>
     <sys:String x:Key="Launch.Ai.Attachment.PastedImage">Pasted image</sys:String>
+    <sys:String x:Key="Launch.Account.Microsoft.LoginFailed.WithDetail">Microsoft sign-in verification failed.
+
+Original error:
+{0}</sys:String>
+    <sys:String x:Key="Setup.Launch.Options.MsAuth.AuthorizationCode">Authorization code flow</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration">Use hardware-accelerated decoding for video backgrounds</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration.ToolTip">Prefer FFmpeg hardware decoding to reduce CPU usage; fall back to software decoding when unavailable. Hardware decoding may increase VRAM usage.</sys:String>
 </ResourceDictionary>

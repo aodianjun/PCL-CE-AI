@@ -2725,6 +2725,7 @@
     <!-- Setup.GameManage.Accessibility -->
 
     <sys:String x:Key="Setup.GameManage.Accessibility.AutoLauncherLanguage">自动设置为启动器语言</sys:String>
+    <sys:String x:Key="Setup.GameManage.Accessibility.AutoChineseGameLanguage">自动将游戏语言改为中文</sys:String>
     <sys:String x:Key="Setup.GameManage.Accessibility.GameLanguage">游戏语言</sys:String>
     <sys:String x:Key="Setup.GameManage.Accessibility.GameUpdateNotice">游戏更新提示</sys:String>
     <sys:String x:Key="Setup.GameManage.Accessibility.ReadClipboard">识别跳转剪贴板中的社区资源链接</sys:String>
@@ -3973,4 +3974,8 @@
     <sys:String x:Key="Setup.Ai.AllowedDirectories.Hint">多个路径用 ; 分隔</sys:String>
     <sys:String x:Key="Setup.Ai.AddFolder">添加</sys:String>
     <sys:String x:Key="Launch.Ai.Attachment.PastedImage">粘贴的图片</sys:String>
+    <sys:String x:Key="Launch.Account.Microsoft.LoginFailed.WithDetail">正版登录验证失败。&amp;#xA;&amp;#xA;原始错误信息：&amp;#xA;{0}</sys:String>
+    <sys:String x:Key="Setup.Launch.Options.MsAuth.AuthorizationCode">授权代码流</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration">视频背景使用硬件加速解码</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration.ToolTip">优先使用 FFmpeg 硬件解码以降低 CPU 占用；硬件不可用时自动回退到软件解码。硬件解码可能增加显存占用。</sys:String>
 </ResourceDictionary>

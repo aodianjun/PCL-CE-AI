@@ -53,6 +53,8 @@ public partial class PageSetupGameManage : MyPageRight, ISetupResetPage
             Config.Tool.SnapshotNotification = CheckUpdateSnapshot.Checked == true);
         CheckHelpLauncherLanguage.Change += (_, _) => WriteIfReady(() =>
             Config.Tool.AutoChangeLanguage = CheckHelpLauncherLanguage.Checked == true);
+        CheckAutoChineseLanguage.Change += (_, _) => WriteIfReady(() =>
+            Config.Tool.AutoChineseGameLanguage = CheckAutoChineseLanguage.Checked == true);
 
         Loaded += (_, _) =>
         {
@@ -114,6 +116,7 @@ public partial class PageSetupGameManage : MyPageRight, ISetupResetPage
             CheckUpdateRelease.Checked = Config.Tool.ReleaseNotification;
             CheckUpdateSnapshot.Checked = Config.Tool.SnapshotNotification;
             CheckHelpLauncherLanguage.Checked = Config.Tool.AutoChangeLanguage;
+            CheckAutoChineseLanguage.Checked = Config.Tool.AutoChineseGameLanguage;
 
             // WPF 仅按语言隐藏文件名格式与 Mod 管理风格两行；快速下载行始终显示。
             var show = ViewModel.FileFormatSettingsVisible;

@@ -142,4 +142,12 @@ La actualización descargará el paquete, reemplazará este lanzador y se reinic
     <sys:String x:Key="Setup.Ai.AllowedDirectories.Hint">Separate multiple paths with ;</sys:String>
     <sys:String x:Key="Setup.Ai.AddFolder">Add</sys:String>
     <sys:String x:Key="Launch.Ai.Attachment.PastedImage">Pasted image</sys:String>
+    <sys:String x:Key="Setup.GameManage.Accessibility.AutoChineseGameLanguage">Establecer siempre el idioma del juego en chino</sys:String>
+    <sys:String x:Key="Launch.Account.Microsoft.LoginFailed.WithDetail">Error al verificar el inicio de sesión de Microsoft.
+
+Error original:
+{0}</sys:String>
+    <sys:String x:Key="Setup.Launch.Options.MsAuth.AuthorizationCode">Flujo de código de autorización</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration">Usar decodificación por hardware para fondos de vídeo</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.HardwareAcceleration.ToolTip">Preferir la decodificación por hardware de FFmpeg para reducir la CPU; volver al software si no está disponible.</sys:String>
 </ResourceDictionary>
