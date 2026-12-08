@@ -12,7 +12,7 @@ namespace PCL.UI.Controls;
 /// 页面状态机（Empty/LoaderWait/LoaderEnter/.../PageExit）决定何时播放入场、退场与加载环等待； 所有转场挂在“PageRight
 /// PageChange”动画键下，快速切换时旧回调随动画组一起丢弃。
 /// </summary>
-public class MyPageRight : Decorator, IPageView, IPageRightContainer
+public class MyPageRight : Decorator, IPageView, IPageRightContainer, IDisposable
 {
     // 当前状态
     public enum PageStates
@@ -75,6 +75,12 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
     /// </summary>
     public bool ShowAlwaysWhileLoading { get; set; } = true;
 
+    /// <summary>本次导航需要在入场前完成的内容初始化任务，不用于普通刷新。</summary>
+    protected Task? PageEnterTask { get; set; }
+
+    /// <summary>等待初始化时隐藏的内容区域；为空时隐藏整个 Child。</summary>
+    protected Control? PageEnterContent { get; set; }
+
     public virtual void OnNavigatedTo(PageParameter? parameter)
     {
     }
@@ -86,6 +92,8 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
     #region 加载器
 
     private Loading.LoaderBase? _pageLoader;
+    private Loading.LoaderBase.PreviewFinishEventHandler? _loaderPreviewFinish;
+    private Loading.LoaderBase.OnStateChangedUiEventHandler? _loaderStateChanged;
     private Func<object>? _pageLoaderInputInvoke;
     private MyLoading? _pageLoaderUi;
     private Control? _panLoader;
@@ -121,15 +129,20 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
         _pageLoaderAutoRun = autoRun;
         // 添加结束 Invoke
         if (finishedInvoke is not null)
-            realLoader.PreviewFinish += _ =>
+        {
+            _loaderPreviewFinish = _ =>
             {
                 while (PageState is PageStates.PageExit or PageStates.ContentExit)
                     Thread.Sleep(10); // 不在退出动画时执行 UI 线程操作，避免退出动画被重置
                 LauncherCommon.RunInUiWait(() => finishedInvoke(realLoader));
                 Thread.Sleep(20); // 由于大量初始化控件会导致掉帧，延迟触发 State 改变事件
             };
-        realLoader.OnStateChangedUi += (loader, newState, oldState) =>
+            realLoader.PreviewFinish += _loaderPreviewFinish;
+        }
+
+        _loaderStateChanged = (loader, newState, oldState) =>
             LauncherCommon.RunInUi(() => PageLoaderState(loader, newState, oldState));
+        realLoader.OnStateChangedUi += _loaderStateChanged;
         // 隐藏 UI
         panLoader.IsVisible = false;
         _panContent.IsVisible = false;
@@ -152,6 +165,27 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
             if (realLoader.State == LoadState.Failed) PageLoaderRestart();
         }; // 点击重试事件
     }
+
+    /// <summary>解除对加载器事件的订阅，加载器通常是静态单例。</summary>
+    public void ReleaseLoader()
+    {
+        if (_pageLoader is { } loader)
+        {
+            loader.PreviewFinish -= _loaderPreviewFinish;
+            loader.OnStateChangedUi -= _loaderStateChanged;
+        }
+
+        _loaderPreviewFinish = null;
+        _loaderStateChanged = null;
+        _pageLoader = null;
+        _pageLoaderUi = null;
+        _pageLoaderInputInvoke = null;
+        _panLoader = null;
+        _panContent = null;
+        _panAlways = null;
+    }
+
+    public void Dispose() => ReleaseLoader();
 
     // 重试
     public void PageLoaderRestart(object? input = null, bool isForceRestart = true) // 由外部调用的重试
@@ -190,6 +224,17 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
     /// </summary>
     public void PageOnEnter()
     {
+        if (PageEnterTask is { IsCompleted: false } task)
+        {
+            (PageEnterContent ?? Child)?.IsVisible = false;
+            if (PageEnterContent is not null)
+                Child?.IsVisible = true;
+            _ = EnterAfterContentReadyAsync(task);
+            return;
+        }
+
+        PageEnterTask = null;
+        PageEnterContent?.IsVisible = true;
         if (LauncherCommon.ModeDebug)
             LauncherCommon.Log("[UI] 已触发 PageOnEnter");
         PageEnter?.Invoke();
@@ -265,6 +310,23 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
         }
     }
 
+    private async Task EnterAfterContentReadyAsync(Task task)
+    {
+        try
+        {
+            await task;
+        }
+        catch (Exception ex)
+        {
+            LauncherCommon.Log(ex, "等待页面内容加载失败", LauncherLogLevel.Developer);
+        }
+
+        if (!ReferenceEquals(PageEnterTask, task))
+            return;
+        PageOnEnter();
+        PageRouter.FocusFirst(this);
+    }
+
     public event PageEnterEventHandler? PageEnter;
 
     public delegate void PageEnterEventHandler();
@@ -272,6 +334,7 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
     /// <summary>需要切换到其他页面。 需要立即切换至 PageExit 或 Empty。</summary>
     public void PageOnExit()
     {
+        PageEnterTask = null;
         if (LauncherCommon.ModeDebug)
             LauncherCommon.Log("[UI] 已触发 PageOnExit");
         PageExit?.Invoke();
@@ -328,6 +391,7 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
     /// <summary>即将切换到其他页面，需要强制完成页面状态清理。 需要立即切换至 Empty。</summary>
     public void PageOnForceExit()
     {
+        PageEnterTask = null;
         if (PageState == PageStates.Empty)
             return;
         if (LauncherCommon.ModeDebug)
@@ -753,6 +817,8 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
             {
                 foreach (var control in GetAllAnimControls(element, true))
                 {
+                    if (control is not MyExtraTextButton)
+                        control.Opacity = 1d;
                     if (control is not MyListItem)
                         control.IsHitTestVisible = true;
                     if (control.RenderTransform is TranslateTransform)
@@ -783,6 +849,8 @@ public class MyPageRight : Decorator, IPageView, IPageRightContainer
         {
             foreach (var control in GetAllAnimControls(element, true))
             {
+                if (control is not MyExtraTextButton)
+                    control.Opacity = 1d;
                 if (control is not MyListItem)
                     control.IsHitTestVisible = true;
                 if (control.RenderTransform is TranslateTransform)

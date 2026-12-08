@@ -4,6 +4,7 @@ using PCL.Core.App.Essentials;
 using PCL.Core.App.IoC;
 using PCL.Core.Platform;
 using PCL.Core.UI;
+using PCL.Core.UI.Game;
 using PCL.Navigation;
 using PCL.UI;
 using PCL.Views;
@@ -34,6 +35,7 @@ internal static class Program
         PageRegistry.Initialize(serviceProvider.GetRequiredService<PageHostFactory>());
 
         AnimationRegistration.Register();
+        GameWatcherUiRegistration.Register();
 
         ApplicationService.Loading = () =>
             new ApplicationHost(() => builder.StartWithClassicDesktopLifetime(args));
@@ -41,6 +43,7 @@ internal static class Program
         MainWindowService.Loading = () =>
         {
             var window = new MainWindow();
+            PlatformStartup.Shell.OnWindowCreating(window);
             var context = new WindowContext(window);
             window.InitializeContext(context);
             return context.Host;

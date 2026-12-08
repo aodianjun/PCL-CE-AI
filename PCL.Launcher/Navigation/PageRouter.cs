@@ -76,6 +76,7 @@ public static class PageRouter
 
     public static void Navigate(MainTab tab)
     {
+        tab = MainTabDescriptor.Normalize(tab);
         var page = PageRegistry.PageOfTab(tab);
         var target = NavigationState.GetTabState(tab) ?? new PageRoute(page);
         Navigate(target);
@@ -140,6 +141,10 @@ public static class PageRouter
     {
         if (_isNavigating || _rightHost is null) return;
 
+        if (PageRegistry.TabOfPage(route.Page) is { } pageTab
+            && MainTabDescriptor.Normalize(pageTab) != pageTab)
+            route = new PageRoute(PageIds.Launch);
+
         var host = PageRegistry.GetHost(route.Page);
         if (host is null)
         {
@@ -157,12 +162,6 @@ public static class PageRouter
             var right = host.GetRight(route);
 
             NavigationState.Navigate(route, host.IsSecondary, host.Tab);
-
-            if (left is null && _leftHost is not null)
-            {
-                _leftHost.Content = null;
-                _leftHost.IsVisible = false;
-            }
 
             _MountPages(left, right, route);
 
@@ -206,6 +205,14 @@ public static class PageRouter
         var animateLeft = !ReferenceEquals(oldLeft, left);
         _leftPage = left;
         CurrentPage = right;
+
+        if (oldLeft is null && oldRight is null)
+        {
+            SwapPageHosts(left, right, route, animateLeft);
+            PageHostSwapped?.Invoke();
+            EnterPage(left, right, route, animateLeft);
+            return;
+        }
 
         if (oldLeft is IPageView oldLeftView) oldLeftView.OnNavigatedFrom();
         if (animateLeft && oldLeft is IPageLeftContainer oldLeftPage)
@@ -264,9 +271,8 @@ public static class PageRouter
             _leftHost.Width = double.NaN;
         }
 
-        if (ReferenceEquals(_rightHost?.Content, right))
-            _rightHost!.Content = null;
-        _rightHost?.Content = right;
+        if (!ReferenceEquals(_rightHost?.Content, right))
+            _rightHost!.Content = right;
         right.Opacity = 0d;
         _mountedLeft = left;
         _mountedRight = right;
@@ -288,8 +294,8 @@ public static class PageRouter
             }
 
             if (left is IPageView leftView) leftView.OnNavigatedTo(route.Parameter);
-            if (right is IPageRightContainer newRightPage) newRightPage.PageOnEnter();
             if (right is IPageView rightView) rightView.OnNavigatedTo(route.Parameter);
+            if (right is IPageRightContainer newRightPage) newRightPage.PageOnEnter();
             LayoutProbe.CheckAfterLayout(right, $"{route.Page}/{route.SubPage}");
             FocusFirst(right);
         }
@@ -299,12 +305,12 @@ public static class PageRouter
         }
     }
 
-    private static void FocusFirst(Control page)
+    internal static void FocusFirst(Control page)
     {
         Dispatcher.UIThread.Post(
             () =>
             {
-                if (!page.IsEffectivelyVisible) return;
+                if (!ReferenceEquals(CurrentPage, page) || !page.IsEffectivelyVisible) return;
 
                 if (DialogService.Instance.HasPending
                     || TopLevel.GetTopLevel(page)?.FindControl<Panel>("PanDialogLayer")

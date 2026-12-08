@@ -57,6 +57,7 @@
     <sys:String x:Key="Common.Status.Cancelled">已取消！</sys:String>
     <sys:String x:Key="Common.Status.Failure">失败：</sys:String>
     <sys:String x:Key="Common.Status.Success">成功！</sys:String>
+    <sys:String x:Key="Common.Status.TaskSuccess">{0}成功！</sys:String>
 
     <!-- Main.Menu -->
 
@@ -86,6 +87,7 @@
     <sys:String x:Key="Common.Action.GotIt">我知道了</sys:String>
     <sys:String x:Key="Common.Action.Initialize">初始化</sys:String>
     <sys:String x:Key="Common.Action.Install">安装</sys:String>
+    <sys:String x:Key="Common.Action.Modify">修改</sys:String>
     <sys:String x:Key="Common.Action.Open">打开</sys:String>
     <sys:String x:Key="Common.Action.OpenFolder">打开文件夹</sys:String>
     <sys:String x:Key="Common.Action.Overwrite">覆盖</sys:String>
@@ -260,26 +262,10 @@
     <sys:String x:Key="Crash.Report.Environment.ProfileSection">- 档案信息 -</sys:String>
     <sys:String x:Key="Crash.Report.Environment.SelectedJava">选定的 Java 虚拟机：{0}</sys:String>
 
-    <!-- Crash.Report.JarInJarMod -->
+    <!-- Crash.Report.ModList -->
 
-    <sys:String x:Key="Crash.Report.JarInJarMod.ConflictDiscouraged">不建议共存</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.ConflictIncompatible">不兼容</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.ConflictNone">未发现冲突。</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.ConflictSection">=== 冲突关系（不兼容 / 不建议共存）===</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.DuplicateDescription">以下模组可能与内嵌副本冲突并导致崩溃：</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.DuplicateEntry">{0} [{1}] &lt;-&gt; 内嵌于 {2}（{3}）</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.DuplicateHeuristic">（按模组 ID 匹配，可能包含误报）</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.DuplicateNone">无</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.DuplicateSection">=== 潜在重复模组===</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.JarInJarNone">未发现 Jar-in-Jar 信息</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.JarInJarSection">=== Jar-in-Jar 信息（仅启用模组）===</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.ModListDirectory">目录：{0}</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.ModListSection">=== 模组列表 ===</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.WarningDisabled">前置被禁用 [{0}]</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.WarningMismatch">前置版本不符 [{0}]</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.WarningMissing">缺少前置 [{0}]</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.WarningNone">未发现依赖问题。</sys:String>
-    <sys:String x:Key="Crash.Report.JarInJarMod.WarningSection">=== 依赖警告（缺失前置 / 版本不符）===</sys:String>
+    <sys:String x:Key="Crash.Report.ModList.Section">=== 模组列表 ===</sys:String>
+    <sys:String x:Key="Crash.Report.ModList.Directory">目录：{0}</sys:String>
 
     <!-- Crash.Suggestion -->
 
@@ -916,10 +902,10 @@
     <sys:String x:Key="Instance.Export.Config.Comment.ModifyRules">修改下方的规则以控制需要导出的内容。</sys:String>
     <sys:String x:Key="Instance.Export.Config.Comment.Modrinth">如果你想要打包上传到 Modrinth，启用此项会生成完全符合 Modrinth 要求的整合包文件。</sys:String>
     <sys:String x:Key="Instance.Export.Config.Comment.Modrinth2">由于 Modrinth 要求，只能从 CurseForge 下载的资源将无法联网下载，会被直接放入整合包中。</sys:String>
-    <sys:String x:Key="Instance.Export.Config.Comment.Modrinth3">此选项与 IncludeLauncher、IncludeLauncherCustom、DontCheckHostedAssets 冲突。</sys:String>
+    <sys:String x:Key="Instance.Export.Config.Comment.Modrinth3">此选项与 DontCheckHostedAssets 冲突。</sys:String>
     <sys:String x:Key="Instance.Export.Config.Comment.PackPath">导出的文件的存放位置。</sys:String>
     <sys:String x:Key="Instance.Export.Config.Comment.PackPath2">若设置了此项，在导出时会直接将文件放到此路径，不会弹窗要求选择。</sys:String>
-    <sys:String x:Key="Instance.Export.Config.Comment.PackPath3">若 IncludeLauncher 为 True，应以 .zip 结尾；若为 False，应以 .mrpack 结尾。</sys:String>
+    <sys:String x:Key="Instance.Export.Config.Comment.PackPath3">应以 .zip 或 .mrpack 结尾。</sys:String>
     <sys:String x:Key="Instance.Export.Config.Comment.ReverseMatch">以 ! 开头以反选。可以使用 *、?、[] 通配符。靠后的行覆盖靠前的。</sys:String>
 
     <!-- Instance.Export.Option -->
@@ -1022,7 +1008,7 @@
     <sys:String x:Key="Instance.Overall.Script.ExportFailed">导出启动脚本失败</sys:String>
     <sys:String x:Key="Instance.Overall.Script.Exporting">正在导出启动脚本……</sys:String>
     <sys:String x:Key="Instance.Overall.Script.ExportingWarning">正在导出启动脚本……（注意，使用脚本启动可能会导致登录失效！）</sys:String>
-    <sys:String x:Key="Instance.Overall.Script.FileFilter">批处理文件(*.bat)|*.bat</sys:String>
+    <sys:String x:Key="Instance.Overall.Script.FileFilter">启动脚本(*{0})|*{0}</sys:String>
     <sys:String x:Key="Instance.Overall.Script.SelectSaveTitle">选择脚本保存位置</sys:String>
     <sys:String x:Key="Instance.Overall.Script.WaitForLaunchTask">请在当前启动任务结束后再试！</sys:String>
     <sys:String x:Key="Instance.Overall.Shortcuts.InstanceFolder">实例文件夹</sys:String>
@@ -1558,11 +1544,16 @@
     <sys:String x:Key="Launch.Account.Auth.InvalidServer">输入的验证服务器地址无效</sys:String>
     <sys:String x:Key="Launch.Account.Auth.Login">登录</sys:String>
     <sys:String x:Key="Launch.Account.Auth.LoginFailed">第三方登录尝试失败</sys:String>
-    <sys:String x:Key="Launch.Account.Auth.LoginFailed.WithDetail">第三方登录尝试失败。&#xA;&#xA;原始错误信息：&#xA;{0}</sys:String>
     <sys:String x:Key="Launch.Account.Auth.Logout">退出登录</sys:String>
     <sys:String x:Key="Launch.Account.Auth.OAuth.CallbackHandleFailed">处理回调出错</sys:String>
     <sys:String x:Key="Launch.Account.Auth.OAuth.CallbackParseFailed">回调参数解析出错</sys:String>
     <sys:String x:Key="Launch.Account.Auth.OAuth.CallbackReadFailed">读取回调内容出错</sys:String>
+    <sys:String x:Key="Launch.Account.Auth.OAuth.Page.ErrorTitle">出现错误</sys:String>
+    <sys:String x:Key="Launch.Account.Auth.OAuth.Page.Failed">授权失败，请返回启动器重试。</sys:String>
+    <sys:String x:Key="Launch.Account.Auth.OAuth.Page.StatusFetchFailed">获取授权结果失败（HTTP {0}）。</sys:String>
+    <sys:String x:Key="Launch.Account.Auth.OAuth.Page.Success">已完成登录授权，现在可以安全关闭浏览器窗口。</sys:String>
+    <sys:String x:Key="Launch.Account.Auth.OAuth.Page.Title">授权结果已返回</sys:String>
+    <sys:String x:Key="Launch.Account.Auth.OAuth.Page.Welcome">欢迎回来，{0}！</sys:String>
     <sys:String x:Key="Launch.Account.Auth.OAuth.ProfileFetchFailed">获取用户信息失败，请尝试重新登录</sys:String>
     <sys:String x:Key="Launch.Account.Auth.OAuthLogin">开始 OAuth 登录</sys:String>
     <sys:String x:Key="Launch.Account.Auth.Password">密码</sys:String>
@@ -1575,6 +1566,8 @@
 
     <!-- Launch.Account.LoginDialog -->
 
+    <sys:String x:Key="Launch.Account.LoginDialog.BrowserCompleted">授权结果已发送至启动器，现在可以关闭此页面。</sys:String>
+    <sys:String x:Key="Launch.Account.LoginDialog.BrowserInstructions">已在浏览器中打开 Microsoft 登录页面，请在网页中完成登录。&#xA;&#xA;登录完成后启动器会自动继续。如果网页没有打开或加载失败，请点击 [重新打开网页]。</sys:String>
     <sys:String x:Key="Launch.Account.LoginDialog.CopyCode">复制代码</sys:String>
     <sys:String x:Key="Launch.Account.LoginDialog.Error.Init">正版验证弹窗初始化失败</sys:String>
     <sys:String x:Key="Launch.Account.LoginDialog.Error.Load">正版验证弹窗加载失败</sys:String>
@@ -1592,7 +1585,6 @@
     <sys:String x:Key="Launch.Account.Microsoft.Error.Unknown">未知错误！</sys:String>
     <sys:String x:Key="Launch.Account.Microsoft.LoginFailed.Message">正版登录验证失败，请考虑在 [设置 → 其他] 中关闭 [在正版登录时验证 SSL 证书]，然后再试。&#xA;&#xA;原始错误信息：</sys:String>
     <sys:String x:Key="Launch.Account.Microsoft.LoginFailed.Title">正版登录尝试失败</sys:String>
-    <sys:String x:Key="Launch.Account.Microsoft.LoginFailed.WithDetail">正版登录验证失败。&#xA;&#xA;原始错误信息：&#xA;{0}</sys:String>
     <sys:String x:Key="Launch.Account.Microsoft.Purchase">»  购买正版</sys:String>
     <sys:String x:Key="Launch.Account.Microsoft.Start">开始正版验证</sys:String>
     <sys:String x:Key="Launch.Account.Microsoft.Website">»  前往官网</sys:String>
@@ -1779,6 +1771,7 @@
     <sys:String x:Key="Launch.Skin.Cape.Name.MoonlightTrail">Moonlight Trail 披风</sys:String>
     <sys:String x:Key="Launch.Skin.Cape.Name.Pan">薄煎饼披风</sys:String>
     <sys:String x:Key="Launch.Skin.Cape.Name.PurpleHeart">紫色心形披风</sys:String>
+    <sys:String x:Key="Launch.Skin.Cape.Name.SnowGolem">雪傀儡披风</sys:String>
     <sys:String x:Key="Launch.Skin.Cape.Name.Translator">Crowdin 翻译者披风</sys:String>
     <sys:String x:Key="Launch.Skin.Cape.Name.TranslatorChinese">Crowdin 中文翻译者披风</sys:String>
     <sys:String x:Key="Launch.Skin.Cape.Name.Twisted">扭曲披风</sys:String>
@@ -2260,7 +2253,6 @@
     <sys:String x:Key="Minecraft.Launch.Error.PrioritySet">设置进程优先级失败</sys:String>
     <sys:String x:Key="Minecraft.Launch.Error.Proxy">添加代理信息到游戏失败，放弃加入</sys:String>
     <sys:String x:Key="Minecraft.Launch.Error.RefreshInfo">刷新启动信息失败</sys:String>
-    <sys:String x:Key="Minecraft.Launch.Error.SpecialMessage.WithDetail">启动失败。&#xA;&#xA;错误信息：&#xA;{0}</sys:String>
     <sys:String x:Key="Minecraft.Launch.Error.UpdateOptionsFailed">更新 options.txt 失败。请查看错误详情。</sys:String>
     <sys:String x:Key="Minecraft.Launch.Error.UpdateProfilesFailed">更新 launcher_profiles.json 失败。请查看错误详情。</sys:String>
     <sys:String x:Key="Minecraft.Launch.Error.WatcherOperationFailed">Minecraft 运行监控失败。请查看错误详情。</sys:String>
@@ -2477,7 +2469,6 @@
     <sys:String x:Key="Select.Instance.Empty.Message">未找到任何游戏实例，请先下载一个游戏实例。&#xA;若有已存在的实例，请在左边的列表中选择添加文件夹，选择 .minecraft 文件夹将其导入。</sys:String>
     <sys:String x:Key="Select.Instance.Empty.Title">无可用实例</sys:String>
     <sys:String x:Key="Select.Instance.EmptySearch.Title">无匹配的游戏实例</sys:String>
-    <sys:String x:Key="Select.Instance.Error.Classify">分类实例列表失败</sys:String>
     <sys:String x:Key="Select.Instance.Error.Delete">删除实例 {0} 失败</sys:String>
     <sys:String x:Key="Select.Instance.Error.IconLoad">加载实例图标失败</sys:String>
     <sys:String x:Key="Select.Instance.Error.ListLoad">加载 .minecraft 实例列表失败</sys:String>
@@ -2515,6 +2506,28 @@
     <sys:String x:Key="Select.Instance.Card.NeoForge">NeoForge 实例</sys:String>
     <sys:String x:Key="Select.Instance.Card.Quilt">Quilt 实例</sys:String>
     <sys:String x:Key="Select.Instance.Card.Regular">常规实例</sys:String>
+
+    <!-- Select.Instance.Category -->
+
+    <sys:String x:Key="Select.Instance.Category.Created">已创建分类 {0}。可在实例设置的“概览”页中，通过“分类”选项把实例放进来。</sys:String>
+    <sys:String x:Key="Select.Instance.Category.Delete">删除</sys:String>
+    <sys:String x:Key="Select.Instance.Category.Delete.Confirm">确定要删除分类 {0} 吗？其中的 {1} 个实例会回到自动分类，实例文件不受影响。</sys:String>
+    <sys:String x:Key="Select.Instance.Category.Empty">这个分类中还没有实例。可在实例设置的“概览”页中，通过“分类”选项把实例放进来。</sys:String>
+    <sys:String x:Key="Select.Instance.Category.EmptyShownOrHidden">显示或隐藏空分类</sys:String>
+    <sys:String x:Key="Select.Instance.Category.Error.Operation">修改实例分类失败</sys:String>
+    <sys:String x:Key="Select.Instance.Category.Manage">管理分类</sys:String>
+    <sys:String x:Key="Select.Instance.Category.NameHint">输入分类名称</sys:String>
+    <sys:String x:Key="Select.Instance.Category.NameTaken">已存在同名的分类</sys:String>
+    <sys:String x:Key="Select.Instance.Category.New">新建分类</sys:String>
+    <sys:String x:Key="Select.Instance.Category.Rename">重命名</sys:String>
+
+    <!-- Select.Instance.Sort -->
+
+    <sys:String x:Key="Select.Instance.Sort.AscendingOrDescending">升序或降序</sys:String>
+    <sys:String x:Key="Select.Instance.Sort.CategoryName">分类名称</sys:String>
+    <sys:String x:Key="Select.Instance.Sort.Default">默认顺序</sys:String>
+    <sys:String x:Key="Select.Instance.Sort.InstanceCount">实例数量</sys:String>
+    <sys:String x:Key="Select.Instance.Sort.ToolTip">排序方式</sys:String>
 
     <!-- Select.Instance.Description -->
 
@@ -2888,8 +2901,7 @@
     <sys:String x:Key="Setup.Launch.Options.IpStack.ToolTip">通过设置 Java 虚拟机参数来设置 MC 的 IP 协议版本偏好。&#xA;一般建议设置为 "IPv4 优先"，这能确保 PCL CE-AI 大厅正常工作。&#xA;如果有手动 IPv6 联机等需要，可以选择其他选项。&#xA;&#xA;IPv4 优先：-Djava.net.preferIPv4Stack=true&#xA;默认：不添加额外参数&#xA;IPv6 优先：-Djava.net.preferIPv6Stack=true</sys:String>
     <sys:String x:Key="Setup.Launch.Options.MsAuth.DeviceCode">设备代码流</sys:String>
     <sys:String x:Key="Setup.Launch.Options.MsAuth.Label">正版验证方式</sys:String>
-    <sys:String x:Key="Setup.Launch.Options.MsAuth.ToolTip">Web 账户管理器的正版验证流程更为简单，而设备代码流允许你在任意设备上打开网页进行验证。&#xA;如果使用 Web 账户管理器登录遇到问题，可以尝试使用设备代码流。&#xA;如果正在公共计算机上临时登录账号，推荐使用设备代码流。&#xA;&#xA;由于部分依赖组件存在较多问题，该选项暂时强制指定为设备代码流。</sys:String>
-    <sys:String x:Key="Setup.Launch.Options.MsAuth.WebManager">Web 账户管理器（暂时强制设备代码流）</sys:String>
+    <sys:String x:Key="Setup.Launch.Options.MsAuth.ToolTip">授权代码流会在浏览器中打开 Microsoft 登录页面，登录完成后自动返回启动器，流程更为简单。&#xA;设备代码流需要在网页中输入授权码，但允许你在任意设备上打开网页进行验证。&#xA;如果使用授权代码流登录遇到问题，可以尝试使用设备代码流。&#xA;如果正在公共计算机上临时登录账号，推荐使用设备代码流。</sys:String>
     <sys:String x:Key="Setup.Launch.Options.Priority.AboveNormal">高（优先保证游戏运行，游戏性能更佳，但可能造成其他程序卡顿）</sys:String>
     <sys:String x:Key="Setup.Launch.Options.Priority.BelowNormal">低（优先保证其他程序运行，但可能让游戏卡顿，适合挂机时使用）</sys:String>
     <sys:String x:Key="Setup.Launch.Options.Priority.High">极高（谨慎使用，可能严重影响其他程序运行）</sys:String>
@@ -2974,6 +2986,89 @@
     <sys:String x:Key="Setup.Log.Clear.Success">清理日志文件成功！</sys:String>
     <sys:String x:Key="Setup.Log.ClearHistory">清理历史日志</sys:String>
     <sys:String x:Key="Setup.Log.CurrentSuffix">{0} (当前)</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Collecting">正在收集设备信息...</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Copy">复制到剪贴板</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Export">导出为 TXT</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Export.Failed">设备信息保存失败</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Export.Filter">PCL CE 设备信息|*.txt</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Export.SaveTitle">导出设备信息</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Export.Success">设备信息保存成功！</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.Administrator">管理员权限</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.Architecture">系统架构</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.AvailableMemory">可用内存</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.ClrVersion">CLR 版本</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.CodePage">默认代码页</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.CommandLine">命令行参数</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.CpuName">CPU 型号</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.Culture">区域格式</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.BiosVersion">BIOS</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DataDisk">数据目录可用空间</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DeviceModel">设备型号</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.GameDirectory">游戏目录</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.GameDisk">游戏目录可用空间</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.GpuCodename">核心代号</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.IPv6">IPv6 支持</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.Kernel">内核</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.OsBuild">系统构建</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.PhysicalCores">物理核心</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.SystemUptime">系统运行时长</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Device">设备</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Storage">存储</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Value.DiskFree">{0} GiB 可用 / {1} GiB</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Value.IPv6.Public">公网</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Value.IPv6.Rfc4193">唯一本地地址</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Value.IPv6.Unavailable">不可用</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DataDirectory">数据目录</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DesktopEnvironment">桌面环境</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DisplayCount">显示器数量</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DisplayName">显示器 {0}</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DisplayProtocol">显示协议</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DisplayResolution">分辨率</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DisplayScaling">缩放比例</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DisplayWorkArea">工作区</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.DotNetRuntime">.NET 运行时</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.Dpi">界面 DPI</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.ExecutablePath">可执行文件</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.GpuDriver">驱动版本</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.GpuMemory">显存</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.GpuName">显卡 {0}</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.GpuNone">未检测到图形设备</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.Graphics">图形设备</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.Is64Bit">64 位系统</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.LauncherId">识别码</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.LauncherVersion">启动器版本</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.LogDirectory">日志目录</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.LogicalProcessors">逻辑处理器</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.MachineName">设备名称</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.MemoryUsage">内存占用</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.OperatingSystem">操作系统</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.OsDescription">系统描述</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.OsVersion">系统版本</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.PackageKind">安装形态</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.PackageKindPortable">便携版</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.ProcessArchitecture">进程架构</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.ProcessMemory">进程内存</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.TimeZone">时区</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.TotalMemory">物理内存</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.UiLanguage">界面语言</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Field.Uptime">运行时长</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Display">显示</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Graphics">图形设备</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Launcher">启动器</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Memory">内存</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.OperatingSystem">操作系统</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Overview">概览</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Processor">处理器</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Section.Runtime">运行时</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Summary.Caption">当前设备</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Summary.DeviceLine">PCL CE {0} · {1}</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Summary.HardwareLine">{0} · {1}</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Text.CapturedAt">生成时间：{0}</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Text.Header">PCL CE 设备信息</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Text.LauncherVersion">启动器版本：{0}</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Title">设备信息</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Value.None">无</sys:String>
+    <sys:String x:Key="Setup.Log.Device.Value.PrimarySuffix">（主显示器）</sys:String>
     <sys:String x:Key="Setup.Log.Export">导出日志</sys:String>
     <sys:String x:Key="Setup.Log.ExportAll">导出全部日志</sys:String>
     <sys:String x:Key="Setup.Log.ExportFailed">日志保存失败</sys:String>
@@ -3020,7 +3115,7 @@
 
     <!-- Setup.Misc.Network.Proxy -->
 
-    <sys:String x:Key="Setup.Misc.Network.Proxy.Apply">应用代理信息</sys:String>
+    <sys:String x:Key="Setup.Misc.Network.Proxy.Apply">应用</sys:String>
     <sys:String x:Key="Setup.Misc.Network.Proxy.Custom">自定义代理</sys:String>
     <sys:String x:Key="Setup.Misc.Network.Proxy.InvalidWarning">不正确的代理服务器地址会导致无法连接网络，因使用代理导致的网络问题不予处理。&#xA;请勿填写不信任的代理服务器地址，这可能会导致你的账号信息泄露，甚至账号被盗。</sys:String>
     <sys:String x:Key="Setup.Misc.Network.Proxy.None">不使用代理</sys:String>
@@ -3049,6 +3144,10 @@
     <sys:String x:Key="Setup.Misc.System.ImportSettings.SelectTitle">选择配置文件</sys:String>
     <sys:String x:Key="Setup.Misc.System.ImportSettings.Success.Message">配置导入成功！请重启 PCL CE-AI 以应用配置……</sys:String>
     <sys:String x:Key="Setup.Misc.System.ImportSettings.Success.Restart">重启</sys:String>
+    <sys:String x:Key="Setup.Misc.System.ResetHints">重置提示状态</sys:String>
+    <sys:String x:Key="Setup.Misc.System.ResetHints.Title">重置确认</sys:String>
+    <sys:String x:Key="Setup.Misc.System.ResetHints.Message">是否要重置提示状态？该操作会重启 PCL 且不可撤销。</sys:String>
+    <sys:String x:Key="Setup.Misc.System.ResetHints.Confirm">确定并重启</sys:String>
     <sys:String x:Key="Setup.Misc.System.MaxLogLines">实时日志行数</sys:String>
     <sys:String x:Key="Setup.Misc.System.MaxLogLines.ToolTip">实时日志功能中最大显示行数，超过该值会自动删除旧的日志。</sys:String>
     <sys:String x:Key="Setup.Misc.System.MaxLogLines.Unlimited">无限制</sys:String>
@@ -3093,10 +3192,23 @@
     <sys:String x:Key="Setup.Ui.Background.OpenFolder.ToolTip">将背景图片放到该文件夹，PCL CE-AI 将会在每次打开时随机加载其中的一张图片</sys:String>
     <sys:String x:Key="Setup.Ui.Background.Refresh">刷新背景内容</sys:String>
     <sys:String x:Key="Setup.Ui.Background.Refresh.Success">背景内容已刷新：{0}</sys:String>
-    <sys:String x:Key="Setup.Ui.Background.Refresh.ToolTip">随机加载文件夹内的一张背景图片</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Refresh.ToolTip">随机加载文件夹内的一个背景图片或视频</sys:String>
     <sys:String x:Key="Setup.Ui.Background.Title">背景内容</sys:String>
-    <sys:String x:Key="Setup.Ui.Background.TitleDefault">背景图片</sys:String>
-    <sys:String x:Key="Setup.Ui.Background.TitleWithCount">背景图片（{0} 张）</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.TitleDefault">背景内容</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.TitleWithCount">背景内容（{0} 个）</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg">FFmpeg 路径</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.Hint">自动检测</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.ToolTip">留空时自动检测 PATH、PCL/ffmpeg 和常见安装位置</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.Browse">浏览</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.Detect">检测</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.Available">已检测到 FFmpeg：{0}</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.NotFound">未检测到 FFmpeg，无法播放视频背景</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.NotFound.Tooltip">请安装 FFmpeg，或将 ffmpeg 加入 PATH，或指定其路径</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.Invalid">无法运行指定的 FFmpeg：{0}</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.ServiceUnavailable">外部命令服务未初始化，无法检测 FFmpeg</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.FileFilter">FFmpeg 可执行文件|ffmpeg*|所有文件|*</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Ffmpeg.SelectTitle">选择 FFmpeg 可执行文件</sys:String>
+    <sys:String x:Key="Setup.Ui.Background.Refresh.Failed">刷新背景内容失败，请查看日志了解详情</sys:String>
 
     <!-- Setup.Ui.Background.Suit -->
 
@@ -3115,7 +3227,11 @@
 
     <!-- Setup.Ui.Basic -->
 
+    <sys:String x:Key="Setup.Ui.Basic.AdvancedMaterial">高级材质</sys:String>
+    <sys:String x:Key="Setup.Ui.Basic.AdvancedMaterial.ToolTip">启用此功能后会在部分透明区域（例如卡片）实现模糊效果。&#xA;请注意，该功能会消耗大量 GPU 算力，并导致卡顿！</sys:String>
     <sys:String x:Key="Setup.Ui.Basic.BlueHint">蓝色，蓝色，还是蓝色！想要逃离蓝色困境？请使用官方快照版！</sys:String>
+    <sys:String x:Key="Setup.Ui.Basic.BlurRadius">模糊半径</sys:String>
+    <sys:String x:Key="Setup.Ui.Basic.BlurRadius.ToolTip">设定模糊效果的采样半径，值越大模糊效果越强。</sys:String>
     <sys:String x:Key="Setup.Ui.Basic.GetSnapshot">获取官方快照版</sys:String>
     <sys:String x:Key="Setup.Ui.Basic.LockWindow">锁定启动器大小</sys:String>
     <sys:String x:Key="Setup.Ui.Basic.Opacity">不透明度</sys:String>
@@ -3131,6 +3247,7 @@
     <sys:String x:Key="Setup.Ui.FeatureHide.SubInstance">子页面 实例设置</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.SubSetup">子页面 设置</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.SubTools">子页面 工具</sys:String>
+    <sys:String x:Key="Setup.Ui.FeatureHide.SubDownload">子页面 下载</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.TemporaryHint">按 F12 即可暂时关闭功能隐藏设置。千万别忘了，要不然设置就改不回来了……</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.Title">功能隐藏</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.TitleTemporarilyDisabled">功能隐藏（已暂时关闭，按 F12 以重新启用）</sys:String>
@@ -3148,6 +3265,7 @@
     <sys:String x:Key="Setup.Ui.FeatureHide.Item.GameManage">管理</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.Item.InstanceSelect">实例管理</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.Item.InstanceSelect.ToolTip">隐藏启动按钮下方的实例选择与实例设置入口。</sys:String>
+    <sys:String x:Key="Setup.Ui.FeatureHide.Item.Installation">安装包</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.Item.Java">Java</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.Item.Language">语言</sys:String>
     <sys:String x:Key="Setup.Ui.FeatureHide.Item.Launch">启动</sys:String>
@@ -3252,6 +3370,13 @@
     <sys:String x:Key="Setup.Ui.Theme.Color.CatBlue">龙猫蓝</sys:String>
     <sys:String x:Key="Setup.Ui.Theme.Color.CrashBlue">死机蓝</sys:String>
     <sys:String x:Key="Setup.Ui.Theme.Color.Hmcl">HMCL</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Color.Custom">自定义</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Custom.Hue">色相</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Custom.Sv">饱和度与明度</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Custom.Saturation">饱和度</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Custom.Lightness">明度</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Custom.HueDelta">色相渐变</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Custom.TitleBarGradient">标题栏渐变</sys:String>
     <sys:String x:Key="Setup.Ui.Theme.Color.SkyBlue">天空蓝</sys:String>
     <sys:String x:Key="Setup.Ui.Theme.Dark">深色</sys:String>
     <sys:String x:Key="Setup.Ui.Theme.DarkColor">深色配色</sys:String>
@@ -3259,7 +3384,15 @@
     <sys:String x:Key="Setup.Ui.Theme.FollowSystem">跟随系统</sys:String>
     <sys:String x:Key="Setup.Ui.Theme.Light">浅色</sys:String>
     <sys:String x:Key="Setup.Ui.Theme.LightColor">浅色配色</sys:String>
-    <sys:String x:Key="Setup.Ui.Theme.Title">主题</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Title">主题与配色</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Appearance.Title">外观模式</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Theme">主题</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Theme.ToolTip">启动器的主题颜色，支持为每个外观模式单独设置主题。</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Mode.Light">浅色模式</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Mode.Dark">深色模式</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Palette">主题色阶</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Custom.Title">自定义配色</sys:String>
+    <sys:String x:Key="Setup.Ui.Theme.Custom.InvalidColor">颜色格式无效</sys:String>
 
     <!-- Setup.Update -->
 
@@ -3393,6 +3526,7 @@
     <sys:String x:Key="Tools.GameLink.Error.ServerMessage">与大厅服务器的连接出现错误。&#xA;&#xA;原始错误信息：&#xA;{0}</sys:String>
     <sys:String x:Key="Tools.GameLink.Error.UpdateRequired">请更新到最新版 PCL CE-AI 以使用大厅</sys:String>
     <sys:String x:Key="Tools.GameLink.Eula.Disabled">联机功能已停用！</sys:String>
+    <sys:String x:Key="Tools.GameLink.Eula.NotAccepted">你还未同意联机大厅说明与条款</sys:String>
     <sys:String x:Key="Tools.GameLink.Eula.RevokeConfirm">你确定要撤销联机协议授权吗？</sys:String>
     <sys:String x:Key="Tools.GameLink.Eula.RevokeTitle">撤销授权确认</sys:String>
     <sys:String x:Key="Tools.GameLink.Exit.ConfirmMessage">你确定要退出大厅吗？</sys:String>
@@ -3709,7 +3843,7 @@
     <sys:String x:Key="PageLaunch.Login.SkinUpload.Unavailable">当前账户不支持更换皮肤</sys:String>
     <sys:String x:Key="Select.Instance.Delete.RecycleBinUnavailable">回收站不可用，将永久删除</sys:String>
     <sys:String x:Key="Tools.GameLink.Unavailable.NatTest">NAT 检测不可用</sys:String>
-    <sys:String x:Key="Setup.Ui.Error.BackgroundVideoUnsupported">刷新背景内容失败。该视频文件可能并非 H.264（AVC）格式。请使用视频转码工具将其转码为 H.264（AVC）后再试。</sys:String>
+    <sys:String x:Key="Setup.Ui.Error.BackgroundVideoUnsupported">刷新背景内容失败。无法解码该视频，请确认文件完整，或使用转码工具转换为常见格式后再试。</sys:String>
     <sys:String x:Key="Setup.Ui.Background.ImageLoadFailed">图片加载失败，尝试将文件作为视频播放：{0}</sys:String>
     <sys:String x:Key="Setup.Ui.Background.PauseVideo">游戏启动后暂停视频背景，游戏退出后重新播放</sys:String>
     <sys:String x:Key="Setup.Ui.Background.PauseVideo.ToolTip">若启用此项设置，游戏时将无法刷新背景</sys:String>

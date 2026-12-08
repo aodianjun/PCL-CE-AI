@@ -274,7 +274,7 @@ internal static class LoaderSpecialInstall
             ? Directory
                 .GetDirectories(versionRoot)
                 .Select(Path.GetFileName)
-                .Where(name => name is not null)
+                .OfType<string>()
                 .ToHashSet(StringComparer.OrdinalIgnoreCase)
             : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -315,7 +315,9 @@ internal static class LoaderSpecialInstall
         string target,
         Version javaVersion)
     {
-        var useWrapper = ApplicationRuntime.Current.Platform.Java.SupportsJavaw
+        var supportsWrapper =
+            ApplicationRuntime.Current.Platform.Java.SupportsJavaLaunchWrapper;
+        var useWrapper = supportsWrapper
             && LauncherCommon.IsUtf8CodePage()
             && !Config.Launch.DisableJlw;
         while (true)
@@ -326,7 +328,7 @@ internal static class LoaderSpecialInstall
             }
             catch (Exception ex) when (ex is not CancelledException)
             {
-                if (useWrapper)
+                if (useWrapper || !supportsWrapper)
                     throw new Exception(
                         Lang.Text("Minecraft.Download.Error.OptiFineInstallerRunFailed"),
                         ex);
@@ -647,7 +649,6 @@ internal static class LoaderSpecialInstall
         lock (JavaRuntime.JavaLock)
         {
             var java = JavaRuntime.JavaSelect(
-                Lang.Text("Minecraft.Download.Error.InstallationCanceled"),
                 javaVersion,
                 enforceVersionRange: enforceVersionRange);
             if (java is not null)
@@ -675,7 +676,6 @@ internal static class LoaderSpecialInstall
             if (task.State == LoadState.Aborted)
                 throw new CancelledException();
             java = JavaRuntime.JavaSelect(
-                Lang.Text("Minecraft.Download.Error.InstallationCanceled"),
                 javaVersion,
                 enforceVersionRange: enforceVersionRange);
             return java

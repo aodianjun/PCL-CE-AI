@@ -9,6 +9,8 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using FluentValidation;
+using PCL.Core.App;
+using PCL.Core.UI.Theme;
 using Path = Avalonia.Controls.Shapes.Path;
 
 namespace PCL.UI.Controls;
@@ -62,10 +64,10 @@ public class MyComboBox : ComboBox
         DropDownOpened += MyComboBox_DropDownOpened;
         DropDownClosed += MyComboBox_DropDownClosed;
         SelectionChanged += MyComboBox_SelectionChanged;
-        PointerPressed += (_, _) =>
+        PointerPressed += (_, e) =>
         {
             NotifyPointerActivity();
-            _isMouseDown = true;
+            _isMouseDown = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed;
             RefreshColor();
         };
         PointerReleased += (_, _) =>
@@ -81,6 +83,7 @@ public class MyComboBox : ComboBox
         };
         GotFocus += (_, _) => RefreshColor();
         LostFocus += (_, _) => RefreshColor();
+        ThemeRefreshWatcher.Watch(this, () => RefreshColor(false));
         Unloaded += (_, _) => StopAnimations();
     }
 
@@ -216,6 +219,8 @@ public class MyComboBox : ComboBox
         _contentPresenter = e.NameScope.Find("PART_ContentPresenter") as ContentPresenter
             ?? this.GetVisualDescendants().OfType<ContentPresenter>().FirstOrDefault();
         _popup = e.NameScope.Find<Popup>("PART_Popup");
+        if (_popup is not null)
+            _popup.OverlayInputPassThroughElement = this;
         _dropDownGlyph = e.NameScope.Find<Path>("DropDownGlyph");
         RefreshGlyphRotation(false);
 
@@ -538,6 +543,29 @@ public class MyComboBox : ComboBox
         TextChanged?.Invoke(sender ?? this, e);
     }
 
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
+            base.OnPointerPressed(e);
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton != MouseButton.Right)
+            base.OnPointerReleased(e);
+    }
+
+    public override bool UpdateSelectionFromEvent(Control container, RoutedEventArgs eventArgs)
+    {
+        var isRightButton = eventArgs is PointerEventArgs
+        {
+            Properties.PointerUpdateKind: PointerUpdateKind.RightButtonPressed
+            or PointerUpdateKind.RightButtonReleased
+        };
+        return !isRightButton && base.UpdateSelectionFromEvent(container, eventArgs);
+    }
+
     // 容器
 
     private static readonly FuncTemplate<Panel?> InlineItemsPanel = new(() => new StackPanel());
@@ -606,18 +634,26 @@ public class MyComboBox : ComboBox
     {
         base.OnAttachedToVisualTree(e);
         ActualThemeVariantChanged += OnActualThemeVariantChanged;
+        // 仅切换主题色（不改深浅模式）时不会触发 ActualThemeVariantChanged，需监听 ColorThemeChanged
+        ThemeService.ColorThemeChanged += OnColorThemeChanged;
         RefreshColor(false);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ActualThemeVariantChanged -= OnActualThemeVariantChanged;
+        ThemeService.ColorThemeChanged -= OnColorThemeChanged;
         DetachPopupOpacity();
         StopAnimations();
         base.OnDetachedFromVisualTree(e);
     }
 
     private void OnActualThemeVariantChanged(object? sender, EventArgs e)
+    {
+        RefreshColor(false);
+    }
+
+    private void OnColorThemeChanged(ColorTheme theme)
     {
         RefreshColor(false);
     }

@@ -2,15 +2,22 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Rendering.Composition;
+using Avalonia.Threading;
 using PCL.Core.App;
 using PCL.Core.App.Configuration;
 using PCL.Core.App.Localization;
+using PCL.Core.App.Media;
 using PCL.Core.Logging;
 using PCL.Core.Platform;
+using PCL.Core.UI.Background;
 using PCL.Core.UI.Dialogs;
+using PCL.Core.UI.Game;
 using PCL.Core.Utils.OS;
+using PCL.Navigation;
 using PCL.UI;
 using PCL.UI.Controls;
+using PlainToolkit.ObjectiveC.Runtime;
 
 namespace PCL.Views.Shell;
 
@@ -20,7 +27,9 @@ public sealed class StartupEffects(
     BackgroundLayer background,
     ExtraButtonsPanel extraButtons)
 {
+    private const string WindowAnimationKey = "Startup Window Show";
     private bool _hasRun;
+    private Action? _finishWindowAnimation;
 
     private static double WindowTargetOpacity =>
         Math.Clamp(Config.Preference.Theme.WindowOpacity / 1000d + 0.4d, 0.4d, 1d);
@@ -33,9 +42,10 @@ public sealed class StartupEffects(
         try
         {
             UiLogBridge.Install();
+            GameWatcherUiService.ShutdownButtonRefreshRequested +=
+                extraButtons.RefreshShutdownButton;
             GameFolders.ApplySelectedFolder(States.Game.SelectedFolder);
             LauncherCommon.ModeDebug = Config.Debug.Enabled;
-            PrepareWindowAnimation();
             ApplyLockWindowSize();
             titleBar.RefreshTitleAppearance();
             background.Refresh();
@@ -49,65 +59,142 @@ public sealed class StartupEffects(
             LogWrapper.Error(ex, "UI", "应用启动界面设置失败");
         }
 
+        try
+        {
+            PageRouter.Navigate(MainTab.Launch);
+        }
+        catch (Exception ex)
+        {
+            LogWrapper.Error(ex, "UI", "初始化启动页失败");
+        }
+
+        _ = ShowWindowAsync();
         Basics.RunInNewThread(ShowStartupDialogs, "StartupDialogs");
         AiSelfUpdater.ScheduleStartupCheck();
     }
 
     private void ApplyWindowOpacity()
     {
+        if (OperatingSystem.IsMacOS() && window.TryGetPlatformHandle()?.Handle is { } handle && handle != 0)
+        {
+            window.Opacity = 1d;
+            new ObjCObject(handle).SendMessage(ObjCSel.FromString("setAlphaValue:"), WindowTargetOpacity);
+            return;
+        }
         window.Opacity = WindowTargetOpacity;
     }
 
-    private void PrepareWindowAnimation()
+    internal void FinishWindowAnimation()
     {
-        window.IsHitTestVisible = true;
+        if (_finishWindowAnimation is not { } finish) return;
+        AnimationService.CancelAnimationByName(WindowAnimationKey);
+        finish();
+    }
 
-        var target = WindowTargetOpacity;
-        if (window.Content is not Control root)
+    private async Task ShowWindowAsync()
+    {
+        var root = window.Content as Control;
+        TransformGroup? transform = null;
+        _finishWindowAnimation = Finish;
+        try
         {
-            window.Opacity = target;
-            return;
-        }
-
-        root.Opacity = 1d;
-        if (!AnimationService.IsEnabled)
-        {
-            window.Opacity = target;
-            return;
-        }
-
-        root.RenderTransformOrigin = RelativePoint.TopLeft;
-        var rotate = new RotateTransform(-4d);
-        var translate = new TranslateTransform(0d, 60d);
-        var group = new TransformGroup();
-        group.Children.Add(rotate);
-        group.Children.Add(translate);
-        root.RenderTransform = group;
-        window.Opacity = 0d;
-
-        AnimationService.Run(
-            new List<IAnimation>
+            root?.Opacity = 1d;
+            if (OperatingSystem.IsWindows() && root is not null)
+                root.CacheMode ??= new BitmapCache();
+            if (root is null || AnimationService.IsInstant || PlatformStartup.Shell.UsesNativeWindowAnimation)
             {
-                new OpacityAnimation(window, target, 250),
-                new DoubleAnimation(
-                    value => translate.Y += value,
-                    -translate.Y,
-                    600,
-                    ease: new BackEaseWithPowerOut(EasePower.Weak)),
-                new DoubleAnimation(
-                    value => rotate.Angle += value,
-                    -rotate.Angle,
-                    500,
-                    ease: new BackEaseWithPowerOut(EasePower.Weak)),
-                new ActionAnimation(
-                    () =>
-                    {
-                        root.RenderTransform = null;
-                        LogWrapper.Debug("UI", "窗口进场动画完成");
-                    },
-                    true)
-            },
-            "Startup Window Show");
+                Finish();
+                return;
+            }
+
+            root.RenderTransformOrigin = RelativePoint.TopLeft;
+            var rotate = new RotateTransform(-4d);
+            var translate = new TranslateTransform(0d, 60d);
+            transform = new TransformGroup();
+            transform.Children.Add(rotate);
+            transform.Children.Add(translate);
+            root.RenderTransform = transform;
+            if (OperatingSystem.IsWindows())
+            {
+                // 保留实时位图缓存供进场和退场复用；零 alpha 会被剔除，预绘制使用最低非零 alpha。
+                window.Opacity = 1d / 255d;
+                await Dispatcher.UIThread.AwaitWithPriority(WarmUpWindowAsync(root), DispatcherPriority.Loaded);
+            }
+
+            if (_finishWindowAnimation is null) return;
+            if (!window.IsVisible || window.WindowState == WindowState.Minimized
+                || !ReferenceEquals(root.RenderTransform, transform))
+            {
+                Finish();
+                return;
+            }
+
+            window.IsHitTestVisible = true;
+            AnimationService.Run(
+                new List<IAnimation>
+                {
+                    new OpacityAnimation(window, WindowTargetOpacity - window.Opacity, 250),
+                    new DoubleAnimation(
+                        value => translate.Y += value,
+                        -translate.Y,
+                        600,
+                        ease: new BackEaseWithPowerOut(EasePower.Weak)),
+                    new DoubleAnimation(
+                        value => rotate.Angle += value,
+                        -rotate.Angle,
+                        500,
+                        ease: new BackEaseWithPowerOut(EasePower.Weak)),
+                    new ActionAnimation(
+                        () =>
+                        {
+                            Finish();
+                            LogWrapper.Debug("UI", "窗口进场动画完成");
+                        },
+                        true)
+                },
+                WindowAnimationKey);
+        }
+        catch (Exception ex)
+        {
+            if (_finishWindowAnimation is null) return;
+            Finish();
+            LogWrapper.Warn(ex, "UI", "窗口进场动画失败，直接显示窗口");
+        }
+
+        void Finish()
+        {
+            _finishWindowAnimation = null;
+            if (root is not null)
+            {
+                if (transform is not null)
+                {
+                    if (!ReferenceEquals(root.RenderTransform, transform)) return;
+                    root.RenderTransform = null;
+                }
+            }
+
+            ApplyWindowOpacity();
+            window.IsHitTestVisible = true;
+        }
+    }
+
+    private static async Task WarmUpWindowAsync(Control root)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+        for (var frame = 0; frame < 2; frame++)
+        {
+            var batch = await Dispatcher.UIThread.InvokeAsync(
+                () =>
+                {
+                    root.InvalidateVisual();
+                    return ElementComposition.GetElementVisual(root)?.Compositor.RequestCompositionBatchCommitAsync();
+                },
+                DispatcherPriority.Loaded,
+                timeout.Token);
+            if (batch is null) return;
+            await Dispatcher.UIThread.AwaitWithPriority(
+                batch.Rendered.WaitAsync(timeout.Token), DispatcherPriority.Loaded);
+        }
     }
 
     private void ApplyLockWindowSize()
@@ -234,8 +321,10 @@ public sealed class StartupEffects(
             var problems = issues.Select(issue => Lang.Text(
                 issue switch
                 {
-                    RuntimeEnvironmentIssue.OutdatedSystem =>
+                    RuntimeEnvironmentIssue.OutdatedSystem when OperatingSystem.IsWindows() =>
                         "Application.EnvironmentWarning.WindowsVersion",
+                    RuntimeEnvironmentIssue.OutdatedSystem when OperatingSystem.IsMacOS() =>
+                        "Application.EnvironmentWarning.MacOsVersion",
                     RuntimeEnvironmentIssue.System32Bit =>
                         "Application.EnvironmentWarning.System32Bit",
                     RuntimeEnvironmentIssue.TempFolder =>

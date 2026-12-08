@@ -3,9 +3,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using PCL.Core.Logging;
 using PCL.UI.Controls.Common;
 using Path = Avalonia.Controls.Shapes.Path;
@@ -26,8 +28,8 @@ public class MyCard : Grid
     private const int ShadowColorTime = 90;
     private const int ThemeColorTime = 300;
 
-    /// <summary>展开距离超过该值时直接完成布局，不再逐帧播放高度动画。</summary>
-    private const double MaxAnimatedExpandDelta = 1200d;
+    /// <summary>高度变化超过该值时直接完成布局，不再逐帧播放高度动画。</summary>
+    private const double MaxAnimatedHeightDelta = 1200d;
 
     public static readonly StyledProperty<string> TitleProperty =
         AvaloniaProperty.Register<MyCard, string>(nameof(Title), string.Empty);
@@ -54,7 +56,7 @@ public class MyCard : Grid
 
     private static int _uuidSeed;
 
-    private readonly Border _mainBorder;
+    private readonly BlurBorder _mainBorder;
     private readonly Grid _mainGrid;
 
     public readonly int uuid = Interlocked.Increment(ref _uuidSeed);
@@ -68,6 +70,7 @@ public class MyCard : Grid
 
     public MyCard()
     {
+        ThemeRefreshWatcher.Watch(this, _OnColorThemeChanged);
         MainChrome = new CardShadow
         {
             CornerRadius = new CornerRadius(5d),
@@ -77,7 +80,7 @@ public class MyCard : Grid
         };
         ContainerTheme.BindDynamic(MainChrome, CardShadow.ColorProperty, "ColorObject1");
         Children.Insert(0, MainChrome);
-        _mainBorder = new Border
+        _mainBorder = new BlurBorder
         {
             CornerRadius = new CornerRadius(5d),
             IsHitTestVisible = true
@@ -164,7 +167,7 @@ public class MyCard : Grid
             {
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(15d, 10d, 0d, 0d),
+                Margin = new Thickness(15d, 12d, 0d, 0d),
                 FontWeight = FontWeight.Bold,
                 FontSize = 13d,
                 IsHitTestVisible = false,
@@ -176,6 +179,11 @@ public class MyCard : Grid
 
         if (CanSwap || SwapControl is not null)
         {
+            if (SwapControl is null && SwapContentTemplate is not null)
+            {
+                Children.Add(SwapControl = new Border());
+                if (!IsSwapped) MaterializeSwapContent();
+            }
             if (SwapControl is null && Children.Count > 3)
                 SwapControl = Children[3];
 
@@ -252,6 +260,11 @@ public class MyCard : Grid
         ApplyLayoutClip();
     }
 
+    protected override Size MeasureOverride(Size availableSize) =>
+        base.MeasureOverride(_isHeightAnimating && SwapControl is { IsVisible: true }
+            ? new Size(availableSize.Width, double.PositiveInfinity)
+            : availableSize);
+
     #region 高度改变动画
 
     private bool _isHeightAnimating;
@@ -270,7 +283,7 @@ public class MyCard : Grid
         // 首次出现的高度变化由页面切换动画负责，这里只处理内容增减
         if (e.PreviousSize.Height == 0d
             || _isHeightAnimating
-            || Math.Abs(deltaHeight) < 1d
+            || Math.Abs(deltaHeight) <= 1d
             || Bounds.Height == 0d)
             return;
 
@@ -371,7 +384,7 @@ public class MyCard : Grid
 
     private double MeasureExpandedHeight()
     {
-        var width = Bounds.Width > 0d ? Bounds.Width : double.PositiveInfinity;
+        var width = Bounds.Width > 0d ? Bounds.Width + Margin.Left + Margin.Right : double.PositiveInfinity;
         var savedHeight = Height;
         var savedAnimating = _isHeightAnimating;
         _isHeightAnimating = true;
@@ -379,7 +392,7 @@ public class MyCard : Grid
         {
             Height = double.NaN;
             Measure(new Size(width, double.PositiveInfinity));
-            return Math.Max(DesiredSize.Height, SwapedHeight);
+            return Math.Max(DesiredSize.Height - Margin.Top - Margin.Bottom, SwapedHeight);
         }
         finally
         {
@@ -395,6 +408,7 @@ public class MyCard : Grid
     // 若设置了 CanSwap，或 SwapControl 不为空，则判定为会进行折叠。
     // 这是因为不能直接在 XAML 中设置 SwapControl。
     public Control? SwapControl;
+    public IDataTemplate? SwapContentTemplate { get; set; }
     public bool CanSwap { get; set; }
 
     /// <summary>数据转为列表项的转换方法。</summary>
@@ -473,6 +487,8 @@ public class MyCard : Grid
         if (SwapControl is null)
             return;
 
+        if (!value) MaterializeSwapContent();
+
         // 当卡片展开时，如果 SwapControl 是 StackPanel 类型，则执行安装方法。
         if (!value && SwapControl is StackPanel stack)
         {
@@ -504,13 +520,21 @@ public class MyCard : Grid
             var start = Bounds.Height > 0d ? Bounds.Height : SwapedHeight;
             if (value)
             {
-                StartHeightAnimation(SwapedHeight - start, start, SwapedHeight);
+                if (start - SwapedHeight > MaxAnimatedHeightDelta)
+                {
+                    TriggerForceResize();
+                    SwapControl.IsVisible = false;
+                }
+                else
+                {
+                    StartHeightAnimation(SwapedHeight - start, start, SwapedHeight);
+                }
             }
             else
             {
                 var full = MeasureExpandedHeight();
                 // 长列表逐帧改变高度会触发整页重排，内容较多时直接展开。
-                if (full - start > MaxAnimatedExpandDelta)
+                if (full - start > MaxAnimatedHeightDelta)
                     TriggerForceResize();
                 else
                     StartHeightAnimation(full - start, start, double.NaN);
@@ -539,6 +563,14 @@ public class MyCard : Grid
                 rotate.Angle = targetAngle;
             }
         }
+    }
+
+    private void MaterializeSwapContent()
+    {
+        if (SwapContentTemplate is not { } template || SwapControl is not { } placeholder) return;
+        SwapContentTemplate = null;
+        if (template.Build(DataContext) is not { } content) return;
+        Children[Children.IndexOf(placeholder)] = SwapControl = content;
     }
 
     private void _OnPointerEntered(object? sender, PointerEventArgs e)
@@ -695,6 +727,25 @@ public class MyCard : Grid
         ActualThemeVariantChanged += _OnActualThemeVariantChanged;
         _ApplyThemeBrushes();
         Init();
+        SeedSharedSize();
+    }
+
+    private void SeedSharedSize()
+    {
+        if (!IsSwapped || SwapControl is null || !HasSharedSizeScope())
+            return;
+        var isVisible = SwapControl.IsVisible;
+        SwapControl.IsVisible = true;
+        SwapControl.Measure(Size.Infinity);
+        SwapControl.IsVisible = isVisible;
+    }
+
+    private bool HasSharedSizeScope()
+    {
+        for (IStyleHost? host = this; host is not null; host = host.StylingParent)
+            if (host is Control control && Grid.GetIsSharedSizeScope(control))
+                return true;
+        return false;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -723,6 +774,11 @@ public class MyCard : Grid
     private void _OnActualThemeVariantChanged(object? sender, EventArgs e)
     {
         _ApplyThemeBrushes(true);
+    }
+
+    private void _OnColorThemeChanged()
+    {
+        _ApplyThemeBrushes();
     }
 
     private void _ApplyThemeBrushes(bool animate = false)

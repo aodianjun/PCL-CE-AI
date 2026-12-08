@@ -74,7 +74,6 @@ public partial class PageInstanceSaves : MyPageRight, IRefreshable
         PanBack.ScrollToHome();
         ViewModel.CheckQuickPlay();
         _ = ReloadAsync();
-        HintService.Show(Hints.Info(Lang.Text("Instance.Saves.Status.Refreshing"), false));
     }
 
     public override void OnNavigatedTo(PageParameter? parameter)
@@ -85,7 +84,7 @@ public partial class PageInstanceSaves : MyPageRight, IRefreshable
         PanBack.ScrollToHome();
         var instance = InstancePageHelper.ResolveInstance(parameter);
         ViewModel.SetInstance(instance);
-        _ = ReloadAsync();
+        PageEnterTask = ReloadAsync();
     }
 
     public override void OnNavigatedFrom()

@@ -54,7 +54,6 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
     private int _eulaBusy;
     private bool _eulaReadErrorShown;
     private bool _forceEulaPage;
-    private volatile bool _initCancelRequested;
     private string? _initErrorKey;
     private string? _initErrorText;
     private bool _initFailed;
@@ -280,8 +279,6 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
     public double AccountOpacity => GetAccountPresentation().Opacity;
 
     public string AccountText => GetAccountPresentation().Text;
-
-    [ObservableProperty] public partial bool CancelVisible { get; set; }
 
     public bool ConnectTypeVisible => IsConnected && !LobbyService.IsHost;
 
@@ -767,14 +764,12 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
         ShowLoader = loading;
         ShowContent = !loading;
         IsLoadError = _initFailed;
-        CancelVisible = _initializing || state is LobbyState.Initializing;
 
         if (_initFailed)
         {
             ShowEula = false;
             ShowSelect = false;
             ShowFinish = false;
-            CancelVisible = false;
             WorldListEnabled = false;
             CreateEnabled = false;
             JoinEnabled = false;
@@ -834,7 +829,9 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
         UpdateAccountDisplay();
     }
 
-    private bool TryGetEulaAccepted()
+    private bool TryGetEulaAccepted() => ReadEulaAccepted() ?? false;
+
+    private bool? ReadEulaAccepted()
     {
         try
         {
@@ -849,7 +846,7 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
                 HintService.Show(Hints.Error(ex.Message));
             }
 
-            return false;
+            return null;
         }
     }
 
@@ -1342,14 +1339,6 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
         try
         {
             await LobbyService.InitializeAsync().ConfigureAwait(true);
-            if (_initCancelRequested)
-            {
-                _initCancelRequested = false;
-                _initialized = false;
-                await LobbyService.LeaveLobbyAsync().ConfigureAwait(true);
-                return;
-            }
-
             if (LobbyService.CurrentState == LobbyState.Error)
                 throw new InvalidOperationException(
                     Lang.Text("Tools.GameLink.Error.ConnectFailed"));
@@ -1369,7 +1358,6 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
         finally
         {
             _initializing = false;
-            _initCancelRequested = false;
             RefreshLayout();
         }
     }
@@ -1633,16 +1621,6 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
                 ClearFinishState();
             EndOperation();
         }
-    }
-
-    public Task CancelLoadAsync()
-    {
-        if (!_initializing && LobbyService.CurrentState is not LobbyState.Initializing)
-            return Task.CompletedTask;
-
-        _initCancelRequested = true;
-        RefreshLayout();
-        return Task.CompletedTask;
     }
 
     private async Task CleanupLobbyAsync()
@@ -2217,8 +2195,16 @@ public partial class PageToolsGameLinkViewModel : ViewModelBase
         if (Interlocked.Exchange(ref _eulaBusy, 1) == 1)
             return;
 
+        var eulaAccepted = ReadEulaAccepted() ?? true;
+
         try
         {
+            if (!eulaAccepted)
+            {
+                HintService.Show(Hints.Info(Lang.Text("Tools.GameLink.Eula.NotAccepted")));
+                return;
+            }
+
             RefreshLayout();
             var result = await Dialog
                 .ShowAsync(

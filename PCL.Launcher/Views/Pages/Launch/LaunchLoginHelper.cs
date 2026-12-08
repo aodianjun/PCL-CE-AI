@@ -280,34 +280,40 @@ public static class LaunchLoginHelper
         return $"{LauncherPaths.ImageRoot}Skins/{variant}.png";
     }
 
-    public static string GetOnlineSkinAddress(McProfile profile)
+    public static async Task<string> GetOnlineSkinAddressAsync(McProfile profile)
     {
-        var cacheFolder = Path.Combine(LauncherPaths.Temp, "Cache", "Skin");
-        Directory.CreateDirectory(cacheFolder);
-        var cacheFile = Path.Combine(cacheFolder, LauncherCommon.GetHash(profile.Uuid + profile.ProfileType) + ".png");
-        if (File.Exists(cacheFile) && new FileInfo(cacheFile).Length > 0L)
-            return cacheFile;
-
         var baseUrl = profile.ProfileType switch
         {
             ProfileType.Authlib or ProfileType.YggdrasilConnect when !string.IsNullOrEmpty(profile.Server) =>
-                profile.Server.Replace("/authserver", ""),
+                profile.Server.Trim().Replace("/authserver", "", StringComparison.OrdinalIgnoreCase).TrimEnd('/') + "/sessionserver",
             _ => "https://sessionserver.mojang.com"
         };
+        var cacheKey = profile.Uuid + profile.ProfileType;
+        if (profile.ProfileType is ProfileType.Authlib or ProfileType.YggdrasilConnect)
+            cacheKey += "|" + new Uri(baseUrl).AbsoluteUri;
+        var cacheFolder = Path.Combine(LauncherPaths.Temp, "Cache", "Skin");
+        Directory.CreateDirectory(cacheFolder);
+        var cacheFile = Path.Combine(cacheFolder, LauncherCommon.GetHash(cacheKey) + ".png");
+        if (File.Exists(cacheFile) && new FileInfo(cacheFile).Length > 0L)
+            return cacheFile;
+
         var url = $"{baseUrl.TrimEnd('/')}/session/minecraft/profile/{profile.Uuid}";
-        var json = NetFacade.NetGetCodeByRequestRetry(url) as string
+        var profileResponse = await NetFacade.NetGetCodeByRequestRetryAsync(url)
+            .ConfigureAwait(false);
+        var json = profileResponse as string
                    ?? throw new InvalidDataException("获取玩家档案失败");
         var textures = (JsonNode.Parse(json) as JsonObject)?["properties"]
             ?.AsArray()
-            .FirstOrDefault(property => property?["name"]?.ToString() == "textures")?["value"]?.ToString()
-                       ?? throw new InvalidDataException("玩家档案中没有皮肤信息");
+            .FirstOrDefault(property => property?["name"]?.ToString() == "textures")?["value"]?.ToString();
+        if (string.IsNullOrEmpty(textures))
+            return GetOfflineSkinAddress(profile.Uuid);
         var decoded = JsonNode.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(textures)));
-        var skinUrl = decoded?["textures"]?["SKIN"]?["url"]?.ToString()
-                      ?? throw new InvalidDataException("玩家档案中没有皮肤地址");
+        var skinUrl = decoded?["textures"]?["SKIN"]?["url"]?.ToString();
+        if (string.IsNullOrEmpty(skinUrl))
+            return GetOfflineSkinAddress(profile.Uuid);
 
-        var downloaded = PCL.UI.Controls.MyImage.DownloadImageAsync(skinUrl)
-            .GetAwaiter()
-            .GetResult();
+        var downloaded = await PCL.UI.Controls.MyImage.DownloadImageAsync(skinUrl)
+            .ConfigureAwait(false);
         if (string.IsNullOrEmpty(downloaded))
             throw new InvalidDataException("皮肤下载失败");
         File.Copy(downloaded, cacheFile, true);

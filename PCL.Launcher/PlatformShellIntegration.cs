@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Chrome;
 using Avalonia.Input;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -15,15 +16,69 @@ namespace PCL;
 
 internal interface IPlatformShellIntegration
 {
+    /// <summary>主窗口的打开 / 关闭动画是否由系统原生播放。</summary>
+    bool UsesNativeWindowAnimation => false;
+
     void OnFrameworkInitialized(Application application);
+    void OnWindowCreating(Window window) { }
     void OnWindowCreated(Window window);
 }
 
 internal sealed class WindowsShellIntegration : IPlatformShellIntegration
 {
+    private const uint WmWindowPosChanged = 0x0047;
+
     public void OnFrameworkInitialized(Application application)
     {
     }
+
+    public void OnWindowCreating(Window window)
+    {
+        window.WindowDecorations = WindowDecorations.Full;
+        window.ExtendClientAreaToDecorationsHint = true;
+        window.ExtendClientAreaTitleBarHeightHint = 0d;
+        WindowDrawnDecorations.SetTitleBarDecorations(window, TitleBarDecorations.None);
+        window.CanMaximize = false;
+
+        PixelRect region = default;
+        Win32Properties.AddWndProcHookCallback(window, (hwnd, message, wParam, lParam, ref handled) =>
+        {
+            if (message == WmWindowPosChanged) ClipToClient(hwnd, ref region);
+            return 0;
+        });
+    }
+
+    private static void ClipToClient(nint hwnd, ref PixelRect region)
+    {
+        var info = new WindowInfo { Size = (uint)Marshal.SizeOf<WindowInfo>() };
+        if (GetWindowInfo(hwnd, ref info) == 0) return;
+
+        var next = new PixelRect(info.ClientLeft - info.WindowLeft, info.ClientTop - info.WindowTop,
+            info.ClientRight - info.ClientLeft, info.ClientBottom - info.ClientTop);
+        if (next == region || next.Width <= 0 || next.Height <= 0) return;
+
+        region = next;
+        SetWindowRgn(hwnd, CreateRectRgn(next.X, next.Y, next.Right, next.Bottom), 1);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowInfo
+    {
+        public uint Size;
+        public int WindowLeft, WindowTop, WindowRight, WindowBottom;
+        public int ClientLeft, ClientTop, ClientRight, ClientBottom;
+        public uint Style, ExtendedStyle, Status, BorderWidth, BorderHeight;
+        public ushort WindowType, CreatorVersion;
+    }
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern int GetWindowInfo(nint hwnd, ref WindowInfo info);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern int SetWindowRgn(nint hwnd, nint region, int redraw);
+
+    [DllImport("gdi32.dll", ExactSpelling = true)]
+    private static extern nint CreateRectRgn(int left, int top, int right, int bottom);
 
     public void OnWindowCreated(Window window)
     {
@@ -62,49 +117,75 @@ internal sealed class MacOsShellIntegration : IPlatformShellIntegration
     private static readonly ObjCSel _UnhideAllApplications = ObjCSel.FromString("unhideAllApplications:");
 
     private static readonly ObjCSel _InitWithIdentifier = ObjCSel.FromString("initWithIdentifier:");
+    private static readonly ObjCSel _SetAnimationBehavior = ObjCSel.FromString("setAnimationBehavior:");
+    private static readonly ObjCSel _SetOpaque = ObjCSel.FromString("setOpaque:");
     private static readonly ObjCSel _SetToolbar = ObjCSel.FromString("setToolbar:");
     private static readonly ObjCSel _SetToolbarStyle = ObjCSel.FromString("setToolbarStyle:");
     private static readonly ObjCSel _SetTitlebarSeparatorStyle = ObjCSel.FromString("setTitlebarSeparatorStyle:");
 
+    private const nint DocumentWindowAnimationBehavior = 3;
     private const nint AutomaticToolbarStyle = 0;
-    private const nint UnifiedToolbarStyle = 3;
+    private const nint UnifiedCompactToolbarStyle = 4;
     private const nint AutomaticTitlebarSeparator = 0;
     private const nint NoTitlebarSeparator = 1;
+    private const double UnifiedTitleBarHeight = 50d;
     private const double UnifiedTitleBarLeadingInset = 74d;
+    // 单位为逻辑点：关闭按钮的左边距，以及按钮组相对标题栏垂直居中的偏移（向下为正）。
+    private const double UnifiedCaptionButtonsLeft = 18d;
+    private const double UnifiedCaptionButtonsVerticalOffset = 0d;
 
     private static bool _frameworksLoaded;
+
+    public bool UsesNativeWindowAnimation => true;
 
     public void OnFrameworkInitialized(Application application)
     {
         ApplyDockIcon();
     }
 
-    public void OnWindowCreated(Window window)
+    public void OnWindowCreating(Window window)
     {
+        if (window.TryGetPlatformHandle()?.Handle is { } handle && handle != 0)
+        {
+            var nsWindow = new ObjCObject(handle);
+            nsWindow.SendMessage(_SetAnimationBehavior, DocumentWindowAnimationBehavior);
+            nsWindow.SendMessage(_SetOpaque, (byte)1);
+        }
         if (window is MainWindow mainWindow)
         {
             mainWindow.UseSystemWindowChrome();
-            _ApplyTitleBarStyle(mainWindow);
-            Config.Preference.MacTitleBarStyleConfig.Observe(
-                new ConfigObserver(
-                    ConfigEvent.Update,
-                    _ => Dispatcher.UIThread.Post(() => _ApplyTitleBarStyle(mainWindow))));
+            var captionButtons = new MacOsCaptionButtonLayout(
+                mainWindow,
+                UnifiedCaptionButtonsLeft,
+                UnifiedCaptionButtonsVerticalOffset,
+                UnifiedTitleBarLeadingInset);
+            _ApplyTitleBarStyle(mainWindow, captionButtons);
+            var observer = new ConfigObserver(
+                ConfigEvent.Update,
+                _ => Dispatcher.UIThread.Post(() => _ApplyTitleBarStyle(mainWindow, captionButtons)));
+            Config.Preference.MacTitleBarStyleConfig.Observe(observer);
+            mainWindow.Closed += (_, _) => Config.Preference.MacTitleBarStyleConfig.Unobserve(observer);
         }
+    }
 
+    public void OnWindowCreated(Window window)
+    {
         _AttachMenus(window);
     }
 
-    private static void _ApplyTitleBarStyle(MainWindow window)
+    private static void _ApplyTitleBarStyle(MainWindow window, MacOsCaptionButtonLayout captionButtons)
     {
+        if (captionButtons.IsDisposed) return;
         var unified = Config.Preference.MacTitleBarStyle >= 1;
+        captionButtons.PrepareForStyleChange(unified);
         var height = window.Height;
         window.ExtendClientAreaToDecorationsHint = unified;
         if (unified)
         {
             _AttachUnifiedToolbar(window);
-            // 先设为 0 再设回 -1，是为了让 Avalonia 重新读取系统标题栏的高度
+            // 先设为 0 再应用目标高度，让 Avalonia 在挂载工具栏后重新计算标题栏布局。
             window.ExtendClientAreaTitleBarHeightHint = 0d;
-            window.ExtendClientAreaTitleBarHeightHint = -1d;
+            window.ExtendClientAreaTitleBarHeightHint = UnifiedTitleBarHeight;
         }
         else
         {
@@ -113,6 +194,7 @@ internal sealed class MacOsShellIntegration : IPlatformShellIntegration
 
         window.Height = height;
         window.ApplyExtendedTitleBarLayout(unified ? UnifiedTitleBarLeadingInset : 0d);
+        captionButtons.UpdateLayout();
     }
 
     private static void _AttachUnifiedToolbar(Window window)
@@ -136,7 +218,7 @@ internal sealed class MacOsShellIntegration : IPlatformShellIntegration
             if (!identifier.IsNull) new ObjCObject(identifier.Value).SendMessage(Release);
         }
 
-        nsWindow.SendMessage(_SetToolbarStyle, UnifiedToolbarStyle);
+        nsWindow.SendMessage(_SetToolbarStyle, UnifiedCompactToolbarStyle);
         nsWindow.SendMessage(_SetTitlebarSeparatorStyle, NoTitlebarSeparator);
     }
 

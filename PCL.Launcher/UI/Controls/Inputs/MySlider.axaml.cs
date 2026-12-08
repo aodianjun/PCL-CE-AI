@@ -66,6 +66,7 @@ public partial class MySlider : UserControl
 
         SizeChanged += (_, _) => RefreshLayout();
         Loaded += (_, _) => RefreshLayout();
+        ThemeRefreshWatcher.Watch(this, () => RefreshColor(false));
         Unloaded += (_, _) => StopAnimations();
     }
 
@@ -183,7 +184,7 @@ public partial class MySlider : UserControl
 
     private double GetDotPosition()
     {
-        var trackWidth = Bounds.Width - DotWidth;
+        var trackWidth = PanMainElement.Bounds.Width - DotWidth;
         if (trackWidth <= 0d || MaxValue <= 0)
             return 0d;
 
@@ -193,7 +194,7 @@ public partial class MySlider : UserControl
 
     private double GetPopupHorizontalOffset()
     {
-        return GetDotPosition() + DotWidth / 2d - Bounds.Width / 2d;
+        return PanMainElement.Margin.Left + GetDotPosition() + DotWidth / 2d - Bounds.Width / 2d;
     }
 
     /// <summary>
@@ -204,7 +205,7 @@ public partial class MySlider : UserControl
         if (LineForeElement is null || LineBackElement is null || ShapeDotElement is null)
             return;
 
-        var width = Bounds.Width;
+        var width = PanMainElement.Bounds.Width;
         if (width <= 0d)
             return;
 
@@ -227,7 +228,7 @@ public partial class MySlider : UserControl
         if (LineForeElement is null || LineBackElement is null || ShapeDotElement is null)
             return;
 
-        var width = Bounds.Width;
+        var width = PanMainElement.Bounds.Width;
         if (width <= DotWidth || MaxValue <= 0 || !InputAnimation.CanAnimate(this))
         {
             RefreshLayout();
@@ -463,7 +464,7 @@ public partial class MySlider : UserControl
 
     private void UpdateValueFromPosition(Point position)
     {
-        var width = Bounds.Width;
+        var width = PanMainElement.Bounds.Width;
         if (width <= DotWidth || MaxValue <= 0)
             return;
 

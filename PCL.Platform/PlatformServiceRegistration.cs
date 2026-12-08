@@ -10,6 +10,7 @@ public static class PlatformServiceRegistration
         this IServiceCollection services,
         PlatformKind kind)
     {
+#pragma warning disable CA1416
         services.AddSingleton<IExternalCommandRunner, ExternalCommandRunner>();
         services.AddSingleton<IElevationService, PlatformElevationService>();
         services.AddSingleton<IProcessLauncher, PlatformProcessLauncher>();
@@ -52,6 +53,12 @@ public static class PlatformServiceRegistration
         {
             PlatformKind.Windows => new WindowsGpuPreferenceService(),
             PlatformKind.Linux or PlatformKind.MacOs => new UnsupportedGpuPreferenceService(),
+            _ => throw _Throw(kind)
+        });
+        services.AddSingleton<IScrollGestureService>(_ => kind switch
+        {
+            PlatformKind.MacOs => new MacOsScrollGestureService(),
+            PlatformKind.Windows or PlatformKind.Linux => UnsupportedScrollGestureService.Instance,
             _ => throw _Throw(kind)
         });
         services.AddSingleton<ILaunchEnvironmentService>(_ => kind switch
@@ -124,7 +131,8 @@ public static class PlatformServiceRegistration
         services.AddSingleton<ILaunchScriptService>(_ => kind switch
         {
             PlatformKind.Windows => new WindowsLaunchScriptService(),
-            PlatformKind.Linux or PlatformKind.MacOs => new PosixLaunchScriptService(),
+            PlatformKind.Linux => new PosixLaunchScriptService(".sh"),
+            PlatformKind.MacOs => new PosixLaunchScriptService(".command"),
             _ => throw _Throw(kind)
         });
         services.AddSingleton<IServerLaunchScriptService>(_ => kind switch
@@ -154,6 +162,7 @@ public static class PlatformServiceRegistration
             _ => throw _Throw(kind)
         });
         return services;
+#pragma warning restore CA1416
     }
 
     private static PlatformNotSupportedException _Throw(PlatformKind kind)
