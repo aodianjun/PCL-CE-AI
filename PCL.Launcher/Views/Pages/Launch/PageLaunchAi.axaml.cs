@@ -387,13 +387,14 @@ public partial class PageLaunchAi : MyPageRight, IRefreshable
             _btnVersion.Text = _viewModel.VersionNameText;
 
             var launching = _viewModel.IsShowingLaunching;
-            _panLaunching.IsVisible = launching;
-            _panInput.IsVisible = !launching;
+            // 启动过程不再替换聊天输入区为“初始化”页面：保持对话区可见，
+            // 只在底部启动按钮上显示当前阶段和进度。
+            _panLaunching.IsVisible = false;
+            _panInput.IsVisible = true;
             if (launching)
             {
-                _labLaunchingStage.Text =
-                    _viewModel.LaunchingStageText + " · " + _viewModel.LaunchingProgressText;
-                _barLaunch.Value = Math.Clamp(_viewModel.ShowProgress, 0d, 1d);
+                _btnLaunch.Text = _viewModel.LaunchingStageText
+                                  + " · " + _viewModel.LaunchingProgressText;
             }
         }
         catch (Exception ex)
