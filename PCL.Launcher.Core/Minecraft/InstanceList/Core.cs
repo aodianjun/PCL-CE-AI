@@ -26,6 +26,24 @@ public static partial class InstanceList
             LauncherState.SelectedInstance = value;
             LauncherState.NotifyInstanceSelectionChanged(value);
             _mcInstanceSelectedMcInstanceSelectedLast = value;
+
+            // 同步写入 Minecraft 目录的 PCL.ini，保证下次启动恢复同一个实例。
+            if (value is not null)
+            {
+                try
+                {
+                    var root = System.IO.Path.GetFullPath(
+                        System.IO.Path.Combine(value.PathInstance, "..", ".."));
+                    PCL.Core.IO.Ini.Write(
+                        System.IO.Path.Combine(root, "PCL.ini"),
+                        "Version",
+                        value.Name);
+                }
+                catch (System.Exception)
+                {
+                    // 忽略持久化失败。
+                }
+            }
         }
     }
 }

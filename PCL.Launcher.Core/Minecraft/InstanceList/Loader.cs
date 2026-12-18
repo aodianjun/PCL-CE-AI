@@ -127,6 +127,8 @@ public static partial class InstanceList
     private static void _SelectInstanceAfterLoad(string path)
     {
         var savedSelection = Ini.Read(Path.Combine(path, "PCL.ini"), "Version");
+        if (string.IsNullOrEmpty(savedSelection))
+            savedSelection = States.Game.SelectedInstance;
         if (!string.IsNullOrEmpty(savedSelection) && _TrySelectSavedInstance(savedSelection))
             return;
 
