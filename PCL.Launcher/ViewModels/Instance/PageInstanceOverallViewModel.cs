@@ -371,11 +371,6 @@ public partial class PageInstanceOverallViewModel : ViewModelBase
             PageInstanceLeft.SetCurrentInstance(result.Instance);
 
             RefreshInstanceList();
-            PageRouter.Navigate(
-                new PageRoute(
-                    PageIds.InstanceSetup,
-                    SubPageIds.VersionOverall,
-                    result.Instance));
             InstanceChanged?.Invoke();
         }
         catch (Exception ex)
@@ -506,7 +501,7 @@ public partial class PageInstanceOverallViewModel : ViewModelBase
     [RelayCommand]
     public void CheckFiles()
     {
-        if (Instance is null || !RestrictedFeatures.Check("minecraft-repair"))
+        if (Instance is null)
             return;
         try
         {
@@ -583,7 +578,7 @@ public partial class PageInstanceOverallViewModel : ViewModelBase
     [RelayCommand]
     public async Task RestoreAsync()
     {
-        if (Instance is null || !RestrictedFeatures.Check("minecraft-reset"))
+        if (Instance is null)
             return;
         RestoreButtonEnabled = false;
         try
