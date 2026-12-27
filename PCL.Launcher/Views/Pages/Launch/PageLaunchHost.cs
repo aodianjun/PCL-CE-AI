@@ -21,6 +21,9 @@ public sealed class PageLaunchHost : IPageHost
     /// <summary>未被挂载的左栏控制器，仅供需要访问启动状态的地方使用。</summary>
     public PageLaunchLeft Left { get; }
 
+    /// <summary>当前挂载的启动页内容（AI 对话 + 主页侧栏）。</summary>
+    public PageLaunchAi Right => _ai;
+
     public PageId Page => PageIds.Launch;
 
     public MainTab? Tab => MainTab.Launch;
