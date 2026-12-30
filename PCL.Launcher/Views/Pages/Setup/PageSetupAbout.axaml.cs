@@ -133,15 +133,22 @@ public partial class PageSetupAbout : MyPageRight
     private void RebuildContributors()
     {
         PanContributors.Children.Clear();
+        var scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1d;
+        var decodeWidth = (int)Math.Ceiling(36d * Math.Max(3d, scale));
         foreach (var contributor in ViewModel.Contributors)
             PanContributors.Children.Add(
                 CreateContributorItem(
                     contributor.Login,
                     contributor.AvatarUrl,
-                    contributor.HtmlUrl));
+                    contributor.HtmlUrl,
+                    decodeWidth));
     }
 
-    private static Control CreateContributorItem(string login, string? avatarUrl, string? htmlUrl)
+    private static Control CreateContributorItem(
+        string login,
+        string? avatarUrl,
+        string? htmlUrl,
+        int decodeWidth)
     {
         var panel = new StackPanel
         {
@@ -154,6 +161,7 @@ public partial class PageSetupAbout : MyPageRight
             new MyImage
             {
                 Width = 36d,
+                DecodeWidth = decodeWidth,
                 Height = 36d,
                 CornerRadius = new CornerRadius(18d),
                 HorizontalAlignment = HorizontalAlignment.Center,
