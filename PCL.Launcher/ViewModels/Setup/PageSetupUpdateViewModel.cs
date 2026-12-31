@@ -308,6 +308,7 @@ public partial class PageSetupUpdateViewModel : ViewModelBase
                 {
                     Title = Lang.Text("Setup.Update.Changelog.Title"),
                     Content = content,
+                    Repository = "PCL-Community/PCL-CE",
                     Buttons = DialogButtons.Ok
                 });
         }
